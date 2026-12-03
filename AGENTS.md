@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Data layer: all reads/writes go through src/lib/db.ts, which uses Firebase Firestore when VITE_FIREBASE_* env vars are set and falls back to browser localStorage demo mode otherwise. Why: user requires free Firebase Spark hosting; demo mode keeps the preview usable without keys.
+- Firestore reads: one getDocs per collection cached by React Query (staleTime 5 min), no realtime listeners. Why: stay far below Spark quotas.
+- The whole app renders client-side inside AppShell (auth gate + sidebar) wrapping <Outlet /> in __root.tsx. Why: Firebase Auth/Firestore are browser SDKs.
+- Forms: every record is created/edited through the generic EntityForm side panel driven by field lists in components/app/forms.tsx; all fields stay manually editable.

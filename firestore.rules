@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Seuls les comptes créés par l'administrateur (Firebase Auth) accèdent aux données.
+    function signedIn() { return request.auth != null; }
+    match /{col}/{id} {
+      allow read, write: if signedIn() && col in
+        ['residents', 'resident_movements', 'staff', 'staff_records', 'appointments', 'daily_notes'];
+    }
+  }
+}
