@@ -14,7 +14,10 @@ dist-ssr
 .vinxi
 .tanstack/**
 .nitro
+.firebase
 *.local
+run-*.ps1
+_*.txt
 
 # Wrangler / Cloudflare
 .wrangler/

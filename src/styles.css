@@ -67,7 +67,7 @@
   --color-warning: var(--warning);
   --color-info: var(--info);
   --shadow-soft: var(--shadow-soft);
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -172,8 +172,18 @@
 }
 
 @media print {
-  @page { margin: 12mm; }
-  body { background: white; font-size: 11px; }
-  [data-sidebar="sidebar"], [data-slot="sidebar-gap"] { display: none !important; }
-  .shadow-soft { box-shadow: none !important; }
+  @page {
+    margin: 12mm;
+  }
+  body {
+    background: white;
+    font-size: 11px;
+  }
+  [data-sidebar="sidebar"],
+  [data-slot="sidebar-gap"] {
+    display: none !important;
+  }
+  .shadow-soft {
+    box-shadow: none !important;
+  }
 }

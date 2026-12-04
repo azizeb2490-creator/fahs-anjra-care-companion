@@ -14,7 +14,10 @@ export function movementsOfDay(list: ResidentMovement[], d: string) {
 }
 export function residentsOnSite(residents: Resident[], d: string) {
   return residents.filter(
-    (r) => (!r.admissionDate || r.admissionDate <= d) && (!r.departureDate || r.departureDate >= d) && r.status !== "Parti",
+    (r) =>
+      (!r.admissionDate || r.admissionDate <= d) &&
+      (!r.departureDate || r.departureDate >= d) &&
+      r.status !== "Parti",
   );
 }
 /** Residents counted "out" on D: an outing not yet returned at the end of D. */
@@ -22,7 +25,13 @@ export function residentsOut(residents: Resident[], moves: ResidentMovement[], d
   const site = residentsOnSite(residents, d);
   const outIds = new Set(
     moves
-      .filter((m) => m.movementType === "Sortie" && m.exitDate && m.exitDate <= d && (!m.isReturned || (m.returnDate ?? "") > d))
+      .filter(
+        (m) =>
+          m.movementType === "Sortie" &&
+          m.exitDate &&
+          m.exitDate <= d &&
+          (!m.isReturned || (m.returnDate ?? "") > d),
+      )
       .map((m) => m.residentId),
   );
   return site.filter((r) => outIds.has(r.id) || r.status === "Hospitalisé");
@@ -31,14 +40,29 @@ export function recordsOfDay(list: StaffRecord[], d: string) {
   return list.filter((r) => r.startDate && r.startDate <= d && (r.endDate || r.startDate) >= d);
 }
 export function activeStaff(staff: Staff[], d: string) {
-  return staff.filter((s) => s.status !== "Ancien employé" && (!s.hireDate || s.hireDate <= d) && (!s.endDate || s.endDate >= d));
+  return staff.filter(
+    (s) =>
+      s.status !== "Ancien employé" &&
+      (!s.hireDate || s.hireDate <= d) &&
+      (!s.endDate || s.endDate >= d),
+  );
 }
 export function staffAbsentIds(records: StaffRecord[], d: string) {
-  return new Set(recordsOfDay(records, d).filter((r) => r.recordType !== "presence").map((r) => r.staffId));
+  return new Set(
+    recordsOfDay(records, d)
+      .filter((r) => r.recordType !== "presence")
+      .map((r) => r.staffId),
+  );
 }
 export function staffPresentIds(records: StaffRecord[], d: string) {
-  return new Set(recordsOfDay(records, d).filter((r) => r.recordType === "presence").map((r) => r.staffId));
+  return new Set(
+    recordsOfDay(records, d)
+      .filter((r) => r.recordType === "presence")
+      .map((r) => r.staffId),
+  );
 }
 export function appointmentsOfDay(list: Appointment[], d: string) {
-  return list.filter((a) => a.date === d).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+  return list
+    .filter((a) => a.date === d)
+    .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
 }

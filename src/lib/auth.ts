@@ -1,4 +1,9 @@
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut as fbSignOut } from "firebase/auth";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut as fbSignOut,
+} from "firebase/auth";
 import { getFirebaseApp, isFirebaseConfigured } from "./firebase";
 
 export type SessionUser = { email: string } | null;
@@ -9,7 +14,9 @@ export function watchUser(cb: (u: SessionUser) => void) {
     cb(localStorage.getItem(DEMO_KEY) ? { email: "demo@fahs-anjra.ma" } : null);
     return () => {};
   }
-  return onAuthStateChanged(getAuth(getFirebaseApp()!), (u) => cb(u ? { email: u.email ?? "" } : null));
+  return onAuthStateChanged(getAuth(getFirebaseApp()!), (u) =>
+    cb(u ? { email: u.email ?? "" } : null),
+  );
 }
 export async function signIn(email: string, password: string) {
   if (!isFirebaseConfigured) {

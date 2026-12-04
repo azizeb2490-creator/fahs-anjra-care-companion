@@ -14,5 +14,8 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    // Mode SPA : Firebase Hosting (plan Spark) ne sert que des fichiers statiques.
+    // Le build produit une page shell unique servie pour toutes les routes.
+    spa: { enabled: true },
   },
 });

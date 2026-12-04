@@ -1,4 +1,13 @@
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, getFirestore, writeBatch } from "firebase/firestore";
+import {
+  collection,
+  getDocs,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc,
+  getFirestore,
+  writeBatch,
+} from "firebase/firestore";
 import { getFirebaseApp, isFirebaseConfigured } from "./firebase";
 import type { Col } from "./types";
 
@@ -29,20 +38,28 @@ export async function updateRow(c: Col, id: string, data: Record<string, unknown
   const clean: Record<string, unknown> = { ...data, updatedAt: new Date().toISOString() };
   delete clean["id"];
   if (!isFirebaseConfigured) {
-    writeLocal(c, readLocal(c).map((r) => (r.id === id ? { ...r, ...clean } : r)));
+    writeLocal(
+      c,
+      readLocal(c).map((r) => (r.id === id ? { ...r, ...clean } : r)),
+    );
     return;
   }
   await updateDoc(doc(fs(), c, id), clean);
 }
 export async function removeRow(c: Col, id: string) {
-  if (!isFirebaseConfigured) return writeLocal(c, readLocal(c).filter((r) => r.id !== id));
+  if (!isFirebaseConfigured)
+    return writeLocal(
+      c,
+      readLocal(c).filter((r) => r.id !== id),
+    );
   await deleteDoc(doc(fs(), c, id));
 }
 /** Bulk insert with pre-chosen ids (demo data needs cross-references). */
 export async function bulkInsert(c: Col, rows: Row[]) {
   if (!isFirebaseConfigured) return writeLocal(c, [...readLocal(c), ...rows]);
   const batch = writeBatch(fs());
-  for (const { id, ...rest } of rows) batch.set(doc(fs(), c, id), { ...rest, updatedAt: new Date().toISOString() });
+  for (const { id, ...rest } of rows)
+    batch.set(doc(fs(), c, id), { ...rest, updatedAt: new Date().toISOString() });
   await batch.commit();
 }
 export const newId = () => (isFirebaseConfigured ? doc(collection(fs(), "_")).id : uid());
