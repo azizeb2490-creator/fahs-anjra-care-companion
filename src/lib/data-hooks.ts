@@ -9,7 +9,7 @@ export function useSave(c: Col) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, data }: { id?: string; data: Record<string, unknown> }) =>
-      id ? updateRow(c, id, data) : addRow(c, data).then(() => undefined),
+      id ? updateRow(c, id, data).then(() => id) : addRow(c, data),
     onSuccess: () => qc.invalidateQueries({ queryKey: [c] }),
   });
 }

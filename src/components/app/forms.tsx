@@ -1,5 +1,8 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { Plus } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 import { EntityForm, type Field, type Values } from "./EntityForm";
 import { useCollection, useSave, useRemove } from "@/lib/data-hooks";
 import { joinBi, pickBi } from "@/lib/bi";
@@ -46,10 +49,14 @@ function FormHost({
   kind,
   initial,
   onClose,
+  onNewTemplate,
+  onSaved,
 }: {
   kind: Kind;
   initial: Values;
   onClose: () => void;
+  onNewTemplate: (draft: Values) => void;
+  onSaved: (id: string, data: Values) => void;
 }) {
   const { lang, t, tv } = useI18n();
   const residents = useCollection<Resident>("residents").data ?? [];
@@ -291,7 +298,8 @@ function FormHost({
       if (s) data["staffName"] = joinBi(s.firstName, s.lastName);
     }
     const id = initial["id"] as string | undefined;
-    await save.mutateAsync(id ? { id, data } : { data });
+    const savedId = await save.mutateAsync(id ? { id, data } : { data });
+    onSaved(savedId, data);
     toast.success(t.common.saved);
   };
 
@@ -303,6 +311,8 @@ function FormHost({
       title={(id ? t.common.editPrefix : t.common.newPrefix) + titleMap[kind]}
       fields={fields[kind]}
       initial={initial}
+      {...(kind === "attestation" ? { extra: <Button type="button" variant="outline" size="sm" onClick={() => onNewTemplate(draft)}><Plus className="size-4" />{lang === "ar" ? "نوع جديد" : "Nouveau type"}</Button> } : {})}
+      {...(kind === "resident" && id ? { extra: <Button asChild variant="outline" size="sm"><Link to="/attestations" search={{ residentId: id }} onClick={onClose}>{lang === "ar" ? "سجل الشهادات" : "Historique des attestations"}</Link></Button> } : {})}
       {...(kind === "attestation" ? { onValuesChange: (values: Values, key: string) => {
         let next = values;
         if (["templateId", "residentId", "issuedDate", "reference"].includes(key) || key.startsWith("custom_")) {
@@ -349,9 +359,11 @@ const DEFAULTS: Record<Kind, () => Values> = {
 };
 
 export function FormProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<{ kind: Kind; initial: Values; key: number } | null>(null);
+  const residents = useCollection<Resident>("residents").data ?? [];
+  const [stack, setStack] = useState<{ kind: Kind; initial: Values; key: number }[]>([]);
+  const state = stack.at(-1);
   const open: OpenFn = (kind, initial) =>
-    setState({ kind, initial: { ...DEFAULTS[kind](), ...initial }, key: Date.now() });
+    setStack([{ kind, initial: { ...DEFAULTS[kind](), ...initial }, key: Date.now() }]);
   return (
     <Ctx.Provider value={open}>
       {children}
@@ -360,7 +372,21 @@ export function FormProvider({ children }: { children: ReactNode }) {
           key={state.key}
           kind={state.kind}
           initial={state.initial}
-          onClose={() => setState(null)}
+          onClose={() => setStack((current) => current.slice(0, -1))}
+          onNewTemplate={(draft) => setStack((current) => [
+            ...current.slice(0, -1), { ...state, initial: draft },
+            { kind: "template", initial: DEFAULTS.template(), key: Date.now() },
+          ])}
+          onSaved={(id, data) => {
+            if (state.kind !== "template" || stack.length < 2) return;
+            const template = { ...data, id } as unknown as AttestationTemplate;
+            setStack((current) => current.map((item, index) => {
+              if (index !== current.length - 2 || item.kind !== "attestation") return item;
+              const values = item.initial;
+              const resident = residents.find((row) => row.id === values["residentId"]);
+              return { ...item, initial: { ...values, templateId: id, resolvedBody: resolveAttestationBody(template, resident, String(values["issuedDate"]), String(values["reference"]), {}) } };
+            }));
+          }}
         />
       )}
     </Ctx.Provider>

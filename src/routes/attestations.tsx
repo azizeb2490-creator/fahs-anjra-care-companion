@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AttestationsPage } from "@/components/app/AttestationsPage";
 
 export const Route = createFileRoute("/attestations")({
+  validateSearch: (search: Record<string, unknown>): { residentId?: string } =>
+    typeof search["residentId"] === "string" ? { residentId: search["residentId"] } : {},
   head: () => ({ meta: [
     { title: "Attestations · CAPA Al Bahraouiyine" },
     { name: "description", content: "Édition, archives et impression des attestations françaises, arabes et bilingues du centre." },
@@ -10,5 +12,10 @@ export const Route = createFileRoute("/attestations")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  component: AttestationsPage,
+  component: AttestationsRoute,
 });
+
+function AttestationsRoute() {
+  const { residentId } = Route.useSearch();
+  return <AttestationsPage key={residentId ?? "all"} initialResidentId={residentId ?? ""} />;
+}

@@ -1,4 +1,7 @@
 # Attestations
+- [x] Rendre l’ajout de types accessible directement et pendant la saisie, sans perdre le brouillon.
+- [x] Ajouter l’historique filtré par résident, accessible depuis sa fiche, et la réimpression des archives.
+- [x] Tester la création d’un type et la restitution d’une attestation après modification/suppression du modèle.
 - [x] Modèles évolutifs et archives structurées via la couche de données existante.
 - [x] Édition manuelle, aperçu arabe puis français et impression A4.
 - [x] Intégrer le nom complet du centre, sa traduction arabe et l’e-mail corrigé.

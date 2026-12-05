@@ -1,4 +1,5 @@
-import { Plus, Check } from "lucide-react";
+import { Plus, Check, FileText } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -122,6 +123,11 @@ export function ResidentsPage() {
                 </div>
               );
             },
+          },
+          {
+            key: "attestations",
+            label: lang === "ar" ? "الشهادات" : "Attestations",
+            render: (r) => <Button asChild variant="outline" size="sm"><Link to="/attestations" search={{ residentId: r.id }} onClick={(event) => event.stopPropagation()}><FileText className="size-4" />{lang === "ar" ? "السجل" : "Historique"}</Link></Button>,
           },
         ]}
       />

@@ -35,3 +35,4 @@ use the editor.
 - The whole app renders client-side inside AppShell (auth gate + sidebar) wrapping <Outlet /> in __root.tsx. Why: Firebase Auth/Firestore are browser SDKs.
 - Forms: every record is created/edited through the generic EntityForm side panel driven by field lists in components/app/forms.tsx; all fields stay manually editable.
 - Attestations persist only structured template data and issued snapshots through the existing data layer; previews and isolated A4 print frames share AttestationDocument. Why: browser-native printing preserves Arabic shaping without storing PDF binaries or using paid services.
+- Attestation history links use the validated residentId search parameter and archived resident snapshots; template creation inside an attestation uses a resumable form stack. Why: history survives removed residents/templates and users do not lose their in-progress attestation.
