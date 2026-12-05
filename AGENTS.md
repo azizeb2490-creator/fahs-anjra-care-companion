@@ -34,3 +34,4 @@ use the editor.
 - Firestore reads: one getDocs per collection cached by React Query (staleTime 5 min), no realtime listeners. Why: stay far below Spark quotas.
 - The whole app renders client-side inside AppShell (auth gate + sidebar) wrapping <Outlet /> in __root.tsx. Why: Firebase Auth/Firestore are browser SDKs.
 - Forms: every record is created/edited through the generic EntityForm side panel driven by field lists in components/app/forms.tsx; all fields stay manually editable.
+- Attestations persist only structured template data and issued snapshots through the existing data layer; previews and isolated A4 print frames share AttestationDocument. Why: browser-native printing preserves Arabic shaping without storing PDF binaries or using paid services.

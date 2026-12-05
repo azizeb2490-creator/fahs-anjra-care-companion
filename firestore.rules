@@ -5,7 +5,8 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     match /{col}/{id} {
       allow read, write: if signedIn() && col in
-        ['residents', 'resident_movements', 'staff', 'staff_records', 'appointments', 'daily_notes'];
+        ['residents', 'resident_movements', 'staff', 'staff_records', 'appointments', 'daily_notes',
+         'attestation_templates', 'attestations'];
     }
   }
 }

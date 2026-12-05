@@ -15,7 +15,11 @@ type Row = Record<string, unknown> & { id: string };
 const LS = (c: Col) => `fahs-anjra:${c}`;
 const readLocal = (c: Col): Row[] => JSON.parse(localStorage.getItem(LS(c)) ?? "[]") as Row[];
 const writeLocal = (c: Col, rows: Row[]) => localStorage.setItem(LS(c), JSON.stringify(rows));
-const fs = () => getFirestore(getFirebaseApp()!);
+const fs = () => {
+  const app = getFirebaseApp();
+  if (!app) throw new Error("Firebase n'est pas configuré.");
+  return getFirestore(app);
+};
 const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 
 /** One read per collection; results are cached by React Query to stay far below Spark quotas. */

@@ -68,6 +68,7 @@
   --color-info: var(--info);
   --shadow-soft: var(--shadow-soft);
   --font-sans: "Inter", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", Arial, sans-serif;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -79,6 +80,9 @@
 }
 
 :root {
+  --document-paper: oklch(1 0 0);
+  --document-ink: oklch(.2 0 0);
+  --document-rule: oklch(.82 0 0);
   --radius: 0.75rem;
   --background: oklch(0.985 0.003 270);
   --foreground: oklch(0.2 0.02 270);
@@ -169,6 +173,20 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+.attestation-print-frame {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  inset: 0 auto auto 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+textarea[dir="rtl"], input[dir="rtl"] {
+  font-family: var(--font-arabic);
 }
 
 @media print {

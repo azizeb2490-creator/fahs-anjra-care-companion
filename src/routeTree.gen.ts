@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppointmentsRouteImport } from './routes/appointments'
+import { Route as AttestationsRouteImport } from './routes/attestations'
 import { Route as MovementsRouteImport } from './routes/movements'
 import { Route as NotesRouteImport } from './routes/notes'
 import { Route as ResidentsRouteImport } from './routes/residents'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const AppointmentsRoute = AppointmentsRouteImport.update({
   id: '/appointments',
   path: '/appointments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AttestationsRoute = AttestationsRouteImport.update({
+  id: '/attestations',
+  path: '/attestations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MovementsRoute = MovementsRouteImport.update({
@@ -50,6 +56,7 @@ const StaffRoute = StaffRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/appointments': typeof AppointmentsRoute
+  '/attestations': typeof AttestationsRoute
   '/movements': typeof MovementsRoute
   '/notes': typeof NotesRoute
   '/residents': typeof ResidentsRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/appointments': typeof AppointmentsRoute
+  '/attestations': typeof AttestationsRoute
   '/movements': typeof MovementsRoute
   '/notes': typeof NotesRoute
   '/residents': typeof ResidentsRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/appointments': typeof AppointmentsRoute
+  '/attestations': typeof AttestationsRoute
   '/movements': typeof MovementsRoute
   '/notes': typeof NotesRoute
   '/residents': typeof ResidentsRoute
@@ -75,13 +84,27 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/appointments' | '/movements' | '/notes' | '/residents' | '/staff'
+    | '/'
+    | '/appointments'
+    | '/attestations'
+    | '/movements'
+    | '/notes'
+    | '/residents'
+    | '/staff'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/appointments' | '/movements' | '/notes' | '/residents' | '/staff'
+  to:
+    | '/'
+    | '/appointments'
+    | '/attestations'
+    | '/movements'
+    | '/notes'
+    | '/residents'
+    | '/staff'
   id:
     | '__root__'
     | '/'
     | '/appointments'
+    | '/attestations'
     | '/movements'
     | '/notes'
     | '/residents'
@@ -91,6 +114,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppointmentsRoute: typeof AppointmentsRoute
+  AttestationsRoute: typeof AttestationsRoute
   MovementsRoute: typeof MovementsRoute
   NotesRoute: typeof NotesRoute
   ResidentsRoute: typeof ResidentsRoute
@@ -111,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/appointments'
       fullPath: '/appointments'
       preLoaderRoute: typeof AppointmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/attestations': {
+      id: '/attestations'
+      path: '/attestations'
+      fullPath: '/attestations'
+      preLoaderRoute: typeof AttestationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/movements': {
@@ -147,6 +178,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppointmentsRoute: AppointmentsRoute,
+  AttestationsRoute: AttestationsRoute,
   MovementsRoute: MovementsRoute,
   NotesRoute: NotesRoute,
   ResidentsRoute: ResidentsRoute,

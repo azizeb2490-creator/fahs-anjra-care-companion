@@ -1,7 +1,9 @@
 import { biText, joinBi } from "./bi";
-import { bulkInsert, newId } from "./db";
+import { bulkInsert, listAll, newId } from "./db";
 import { addDays, todayISO } from "./dates";
-import type { Col } from "./types";
+import type { Attestation, Col, Resident } from "./types";
+import { initialAttestationTemplates, nextAttestationReference, resolveAttestationBody } from "./attestations";
+import { readBi } from "./bi";
 
 export async function loadDemoData() {
   const t = todayISO();
@@ -128,12 +130,22 @@ export async function loadDemoData() {
     notes: biText("", ""),
   }));
 
-  const rn = (i: number) => joinBi(r[i]!.firstName, r[i]!.lastName);
-  const sn = (i: number) => joinBi(s[i]!.firstName, s[i]!.lastName);
+  const residentAt = (i: number) => {
+    const row = r[i];
+    if (!row) throw new Error("Résident de démonstration introuvable.");
+    return row;
+  };
+  const staffAt = (i: number) => {
+    const row = s[i];
+    if (!row) throw new Error("Employé de démonstration introuvable.");
+    return row;
+  };
+  const rn = (i: number) => joinBi(residentAt(i).firstName, residentAt(i).lastName);
+  const sn = (i: number) => joinBi(staffAt(i).firstName, staffAt(i).lastName);
 
   const mv = (i: number, o: Record<string, unknown>) => ({
     id: newId(),
-    residentId: r[i]!.id,
+    residentId: residentAt(i).id,
     residentName: rn(i),
     movementType: "Sortie",
     exitDate: t,
@@ -182,7 +194,7 @@ export async function loadDemoData() {
 
   const rec = (i: number, o: Record<string, unknown>) => ({
     id: newId(),
-    staffId: s[i]!.id,
+    staffId: staffAt(i).id,
     staffName: sn(i),
     recordType: "presence",
     startDate: t,
@@ -218,7 +230,7 @@ export async function loadDemoData() {
 
   const ap = (i: number, o: Record<string, unknown>) => ({
     id: newId(),
-    residentId: r[i]!.id,
+    residentId: residentAt(i).id,
     residentName: rn(i),
     category: "Médecin",
     date: t,
@@ -282,6 +294,25 @@ export async function loadDemoData() {
     },
   ];
 
+  const templateRows = initialAttestationTemplates.map((template) => ({ ...template, id: newId(), updatedAt: new Date().toISOString() }));
+  const firstTemplate = templateRows[0];
+  if (!firstTemplate) throw new Error("Modèle de démonstration introuvable.");
+  const first = residentAt(0);
+  const demoResident: Resident = {
+    id: first.id, firstName: readBi(first.firstName), lastName: readBi(first.lastName),
+    birthDate: String(first.birthDate ?? ""), room: String(first.room ?? ""),
+    admissionDate: first.admissionDate, departureDate: "", status: first.status,
+    dietaryNotes: readBi(first.dietaryNotes), contacts: first.contacts,
+  };
+  const reference = nextAttestationReference(await listAll<Attestation>("attestations"), t);
+  const attestationRows = [{
+    id: newId(), reference, templateId: firstTemplate.id, templateCode: firstTemplate.code,
+    templateTitle: firstTemplate.title, residentId: first.id,
+    residentSnapshot: { fullName: rn(0), birthDate: demoResident.birthDate, room: demoResident.room },
+    langMode: "bilingual", customValues: {},
+    resolvedBody: resolveAttestationBody(firstTemplate, demoResident, t, reference, {}),
+    issuedDate: t, createdAt: new Date().toISOString(),
+  }];
   const sets: [Col, Record<string, unknown>[]][] = [
     ["residents", r],
     ["staff", s],
@@ -289,6 +320,8 @@ export async function loadDemoData() {
     ["staff_records", records],
     ["appointments", appts],
     ["daily_notes", notes],
+    ["attestation_templates", templateRows],
+    ["attestations", attestationRows],
   ];
   for (const [c, rows] of sets)
     await bulkInsert(c, rows as (Record<string, unknown> & { id: string })[]);

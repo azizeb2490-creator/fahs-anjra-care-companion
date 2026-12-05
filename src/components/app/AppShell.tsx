@@ -14,6 +14,7 @@ import {
   Database,
   Loader2,
   Languages,
+  FileText,
 } from "lucide-react";
 import {
   Sidebar,
@@ -72,6 +73,7 @@ function AppSidebar({ email, onLogout }: { email: string; onLogout: () => void }
     { title: t.nav.staff, url: "/staff", icon: BriefcaseBusiness },
     { title: t.nav.appointments, url: "/appointments", icon: CalendarClock },
     { title: t.nav.notes, url: "/notes", icon: NotebookPen },
+    { title: t.nav.attestations, url: "/attestations", icon: FileText },
   ] as const;
 
   return (

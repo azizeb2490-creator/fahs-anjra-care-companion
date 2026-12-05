@@ -71,7 +71,7 @@ const FR = {
   app: {
     shortName: "Fahs-Anjra",
     subtitle: "Centre d'accueil · Tanger",
-    fullTitle: "Centre d'accueil Fahs-Anjra",
+    fullTitle: "Centre d’accueil des personnes âgées AL Bahraouiyine",
     dailyMgmt: "Gestion quotidienne",
     modules: "Modules",
     demoBadge: "Mode démo local — Firebase non configuré",
@@ -92,6 +92,7 @@ const FR = {
     staff: "Personnel",
     appointments: "Rendez-vous",
     notes: "Transmissions",
+    attestations: "Attestations",
   },
   login: {
     email: "E-mail",
@@ -291,7 +292,7 @@ const AR: typeof FR = {
   app: {
     shortName: "فحص أنجرة",
     subtitle: "مركز الاستقبال · طنجة",
-    fullTitle: "مركز استقبال المسنين فحص أنجرة",
+    fullTitle: "مركز استقبال الأشخاص المسنين البحراويين",
     dailyMgmt: "التدبير اليومي",
     modules: "الأقسام",
     demoBadge: "وضع تجريبي محلي — Firebase غير مهيأ",
@@ -312,6 +313,7 @@ const AR: typeof FR = {
     staff: "الموظفون",
     appointments: "المواعيد",
     notes: "الملاحظات اليومية",
+    attestations: "الشهادات",
   },
   login: {
     email: "البريد الإلكتروني",

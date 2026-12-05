@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { EntityForm, type Field, type Values } from "./EntityForm";
 import { useCollection, useSave, useRemove } from "@/lib/data-hooks";
 import { joinBi, pickBi } from "@/lib/bi";
+import { nextAttestationReference, resolveAttestationBody, validateAttestation, validateCustomFields } from "@/lib/attestations";
 import { useI18n } from "@/lib/i18n";
 import {
   APPT_CATEGORIES,
@@ -20,10 +21,12 @@ import {
   type Col,
   type Resident,
   type Staff,
+  type Attestation,
+  type AttestationTemplate,
 } from "@/lib/types";
 import { todayISO, nowTime } from "@/lib/dates";
 
-type Kind = "resident" | "movement" | "staff" | "record" | "appointment" | "note";
+type Kind = "resident" | "movement" | "staff" | "record" | "appointment" | "note" | "attestation" | "template";
 const COL: Record<Kind, Col> = {
   resident: "residents",
   movement: "resident_movements",
@@ -31,6 +34,8 @@ const COL: Record<Kind, Col> = {
   record: "staff_records",
   appointment: "appointments",
   note: "daily_notes",
+  attestation: "attestations",
+  template: "attestation_templates",
 };
 
 type OpenFn = (kind: Kind, initial?: Values) => void;
@@ -49,6 +54,10 @@ function FormHost({
   const { lang, t, tv } = useI18n();
   const residents = useCollection<Resident>("residents").data ?? [];
   const staff = useCollection<Staff>("staff").data ?? [];
+  const templates = useCollection<AttestationTemplate>("attestation_templates").data ?? [];
+  const attestations = useCollection<Attestation>("attestations").data ?? [];
+  const [draft, setDraft] = useState(initial);
+  const selectedTemplate = templates.find((x) => x.id === draft["templateId"]);
   const save = useSave(COL[kind]);
   const remove = useRemove(COL[kind]);
 
@@ -59,6 +68,8 @@ function FormHost({
     record: t.forms.recordTitle,
     appointment: t.forms.appointmentTitle,
     note: t.forms.noteTitle,
+    attestation: lang === "ar" ? "شهادة" : "Attestation",
+    template: lang === "ar" ? "نوع الشهادة" : "Type d’attestation",
   };
 
   const opt = (list: string[]) => list.map((value) => ({ value, label: tv(value) }));
@@ -73,6 +84,24 @@ function FormHost({
   const staffNamesBi = staff.map((s) => joinBi(s.firstName, s.lastName));
 
   const fields: Record<Kind, Field[]> = {
+    template: [
+      { name: "code", label: lang === "ar" ? "الرمز" : "Code", required: true },
+      { name: "title", label: lang === "ar" ? "العنوان" : "Titre", type: "bilingual", required: true },
+      { name: "description", label: lang === "ar" ? "الوصف" : "Description", type: "bilingual-textarea" },
+      { name: "category", label: t.forms.category },
+      { name: "bodyTemplate", label: lang === "ar" ? "نص النموذج" : "Texte du modèle", type: "bilingual-textarea", required: true },
+      { name: "customFields", label: lang === "ar" ? "حقول مخصصة" : "Champs personnalisés", type: "custom-fields" },
+      { name: "active", label: lang === "ar" ? "نموذج نشط" : "Modèle actif", type: "checkbox" },
+    ],
+    attestation: [
+      { name: "templateId", label: lang === "ar" ? "نوع الشهادة" : "Type d’attestation", type: "select", required: true, options: templates.filter((x) => x.active || x.id === initial["templateId"]).map((x) => ({ value: x.id, label: pickBi(x.title, lang) })) },
+      { name: "residentId", label: t.forms.resident, type: "select", options: resOpts },
+      { name: "langMode", label: lang === "ar" ? "لغة الشهادة" : "Langue de l’attestation", type: "select", required: true, options: [{ value: "bilingual", label: lang === "ar" ? "العربية ثم الفرنسية" : "Bilingue · arabe puis français" }, { value: "ar", label: "العربية" }, { value: "fr", label: "Français" }] },
+      { name: "reference", label: lang === "ar" ? "المرجع" : "Référence", required: true },
+      { name: "issuedDate", label: lang === "ar" ? "تاريخ الإصدار" : "Date d’émission", type: "date", required: true },
+      ...(selectedTemplate?.customFields ?? []).map((f): Field => ({ name: `custom_${f.key}`, label: pickBi(f.label, lang), type: f.type ?? "text", required: f.required ?? false, placeholder: pickBi(f.placeholder, lang) })),
+      { name: "resolvedBody", label: lang === "ar" ? "النص النهائي" : "Texte final", type: "bilingual-textarea", required: true },
+    ],
     resident: [
       { name: "firstName", label: t.forms.firstName, type: "bilingual", required: true },
       { name: "lastName", label: t.forms.lastName, type: "bilingual", required: true },
@@ -230,8 +259,30 @@ function FormHost({
   };
 
   const submit = async (v: Values) => {
-    const data = { ...v };
-    if ("residentId" in data) {
+    let data = { ...v };
+    if (kind === "template") {
+      if (!validateCustomFields((v["customFields"] as AttestationTemplate["customFields"]) ?? [])) throw new Error(lang === "ar" ? "مفاتيح الحقول فريدة وصحيحة وعناوينها إلزامية." : "Chaque champ doit avoir une clé unique valide et un libellé.");
+      if (templates.some((x) => x.id !== initial["id"] && x.code.toLowerCase() === String(v["code"]).trim().toLowerCase())) throw new Error(lang === "ar" ? "الرمز موجود مسبقاً." : "Ce code existe déjà.");
+      data["code"] = String(v["code"]).trim();
+    }
+    if (kind === "attestation") {
+      const template = templates.find((x) => x.id === v["templateId"]);
+      const r = residents.find((x) => x.id === v["residentId"]);
+      const mode = v["langMode"] as Attestation["langMode"];
+      if (!template) throw new Error(lang === "ar" ? "اختر نموذجاً متاحاً." : "Sélectionnez un modèle disponible.");
+      if (!validateAttestation({ langMode: mode, resolvedBody: v["resolvedBody"] as Attestation["resolvedBody"] })) throw new Error(lang === "ar" ? "أكمل نص كل لغة واحذف المتغيرات غير المحسومة." : "Complétez le texte de chaque langue choisie et les variables non résolues.");
+      if (attestations.some((x) => x.id !== initial["id"] && x.reference === String(v["reference"]).trim())) throw new Error(lang === "ar" ? "المرجع موجود مسبقاً." : "Cette référence existe déjà.");
+      const customValues = Object.fromEntries(template.customFields.map((f) => [f.key, String(v[`custom_${f.key}`] ?? "")]));
+      const snapshot = r ? { fullName: joinBi(r.firstName, r.lastName), birthDate: r.birthDate, room: r.room } : initial["residentSnapshot"];
+      data = {
+        reference: String(v["reference"]).trim(), templateId: template.id, templateCode: template.code,
+        templateTitle: template.title, langMode: mode, customValues, resolvedBody: v["resolvedBody"],
+        issuedDate: v["issuedDate"], createdAt: initial["createdAt"] ?? new Date().toISOString(),
+        ...(v["residentId"] ? { residentId: v["residentId"] } : {}),
+        ...(snapshot ? { residentSnapshot: snapshot } : {}),
+      };
+    }
+    if (kind !== "attestation" && "residentId" in data) {
       const r = residents.find((x) => x.id === data["residentId"]);
       if (r) data["residentName"] = joinBi(r.firstName, r.lastName);
     }
@@ -252,6 +303,18 @@ function FormHost({
       title={(id ? t.common.editPrefix : t.common.newPrefix) + titleMap[kind]}
       fields={fields[kind]}
       initial={initial}
+      {...(kind === "attestation" ? { onValuesChange: (values: Values, key: string) => {
+        let next = values;
+        if (["templateId", "residentId", "issuedDate", "reference"].includes(key) || key.startsWith("custom_")) {
+          const template = templates.find((x) => x.id === values["templateId"]);
+          if (template) {
+            const custom = Object.fromEntries(template.customFields.map((f) => [f.key, String(values[`custom_${f.key}`] ?? "")]));
+            next = { ...values, reference: values["reference"] || nextAttestationReference(attestations, String(values["issuedDate"])), resolvedBody: resolveAttestationBody(template, residents.find((x) => x.id === values["residentId"]), String(values["issuedDate"]), String(values["reference"]), custom) };
+          }
+        }
+        setDraft(next);
+        return next;
+      } } : {})}
       onSubmit={submit}
       {...(id
         ? {
@@ -281,6 +344,8 @@ const DEFAULTS: Record<Kind, () => Values> = {
   }),
   appointment: () => ({ category: "Médecin", status: "Programmé", date: todayISO() }),
   note: () => ({ date: todayISO(), category: "Général" }),
+  template: () => ({ active: true, customFields: [], title: { fr: "", ar: "" }, bodyTemplate: { fr: "", ar: "" } }),
+  attestation: () => ({ langMode: "bilingual", issuedDate: todayISO(), customValues: {}, resolvedBody: { fr: "", ar: "" } }),
 };
 
 export function FormProvider({ children }: { children: ReactNode }) {

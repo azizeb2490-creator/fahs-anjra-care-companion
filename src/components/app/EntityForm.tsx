@@ -11,9 +11,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { cleanBi, hasBiValue, pickBi, readBi, type BiValue } from "@/lib/bi";
 import { useI18n } from "@/lib/i18n";
-import type { Contact } from "@/lib/types";
+import type { AttestationCustomField, Contact } from "@/lib/types";
 
 export type Field = {
   name: string;
@@ -28,11 +29,13 @@ export type Field = {
     | "textarea"
     | "checkbox"
     | "contacts"
+    | "custom-fields"
     | "tel";
   options?: { value: string; label: string }[] | string[];
   suggestions?: (BiValue | string)[];
   half?: boolean;
   required?: boolean;
+  placeholder?: string;
 };
 export type Values = Record<string, unknown>;
 
@@ -120,6 +123,7 @@ export function EntityForm({
   onSubmit,
   onDelete,
   extra,
+  onValuesChange,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -130,6 +134,7 @@ export function EntityForm({
   onSubmit: (v: Values) => Promise<void> | void;
   onDelete?: () => void;
   extra?: ReactNode;
+  onValuesChange?: (values: Values, changedKey: string) => Values;
 }) {
   const { lang, dir, t } = useI18n();
   const [v, setV] = useState<Values>(initial);
@@ -144,7 +149,8 @@ export function EntityForm({
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (k: string, val: unknown) => {
-    setV((p) => ({ ...p, [k]: val }));
+    const next = { ...v, [k]: val };
+    setV(onValuesChange ? onValuesChange(next, k) : next);
     setErrors((e) => (e[k] ? { ...e, [k]: "" } : e));
   };
 
@@ -179,6 +185,8 @@ export function EntityForm({
     try {
       await onSubmit(cleaned);
       onOpenChange(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : (lang === "ar" ? "تعذر الحفظ" : "Impossible d’enregistrer."));
     } finally {
       setBusy(false);
     }
@@ -200,6 +208,30 @@ export function EntityForm({
             const id = `f-${f.name}`;
             const val = v[f.name];
             const span = f.half ? "col-span-1" : "col-span-2";
+
+            if (f.type === "custom-fields") {
+              const list = (val as AttestationCustomField[] | undefined) ?? [];
+              const update = (index: number, data: Partial<AttestationCustomField>) =>
+                set(f.name, list.map((item, i) => i === index ? { ...item, ...data } : item));
+              return <div key={f.name} className="col-span-2 space-y-3">
+                <Label>{f.label}</Label>
+                {list.map((item, i) => <div key={i} className="space-y-2 border-b pb-3">
+                  <div className="flex items-center gap-2">
+                    <Input aria-label={lang === "ar" ? "مفتاح الحقل" : "Clé du champ"} dir="ltr" value={item.key} placeholder="motif" required onChange={(e) => update(i, { key: e.target.value })} />
+                    <select aria-label={lang === "ar" ? "نوع الحقل" : "Type du champ"} className="h-9 rounded-md border bg-background px-2 text-sm" value={item.type ?? "text"} onChange={(e) => update(i, { type: e.target.value as "text" | "date" | "textarea" })}>
+                      <option value="text">{lang === "ar" ? "نص" : "Texte"}</option>
+                      <option value="date">{t.forms.date}</option>
+                      <option value="textarea">{lang === "ar" ? "نص طويل" : "Texte long"}</option>
+                    </select>
+                    <Button type="button" variant="ghost" size="icon" aria-label={lang === "ar" ? "حذف الحقل" : "Retirer le champ"} onClick={() => set(f.name, list.filter((_, j) => j !== i))}><Trash2 className="size-4" /></Button>
+                  </div>
+                  <BilingualPair id={`${id}-${i}-label`} value={item.label} onChange={(label) => update(i, { label })} frPlaceholder="Libellé français" arPlaceholder="عنوان الحقل بالعربية" frTag="FR" arTag="AR" />
+                  <BilingualPair id={`${id}-${i}-placeholder`} value={item.placeholder} onChange={(placeholder) => update(i, { placeholder })} frPlaceholder="Indication de saisie" arPlaceholder="نص توضيحي" frTag="FR" arTag="AR" />
+                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={item.required ?? false} onChange={(e) => update(i, { required: e.target.checked })} />{lang === "ar" ? "إلزامي" : "Obligatoire"}</label>
+                </div>)}
+                <Button type="button" variant="outline" size="sm" onClick={() => set(f.name, [...list, { key: "", label: { fr: "", ar: "" }, type: "text", required: false }])}><Plus className="size-4" />{lang === "ar" ? "إضافة حقل" : "Ajouter un champ"}</Button>
+              </div>;
+            }
 
             if (f.type === "checkbox") {
               return (
@@ -330,7 +362,7 @@ export function EntityForm({
               );
             }
 
-            const common = { id, value: (val as string) ?? "", required: f.required };
+            const common = { id, value: (val as string) ?? "", required: f.required, placeholder: f.placeholder };
             const isLtrInput = f.type === "date" || f.type === "time" || f.type === "tel";
             return (
               <div key={f.name} className={`${span} space-y-1.5`}>
