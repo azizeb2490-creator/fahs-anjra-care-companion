@@ -19,6 +19,12 @@ describe("Attestations", () => {
   it("uses the exact corrected centre email", () => {
     expect(CENTRE.email).toBe("cente.accueil.alkhayr@gmail.com");
   });
+  it("keeps the supplied landline number including its initial zero", () => {
+    expect(CENTRE.phone).toBe("0539300476");
+  });
+  it("keeps the supplied mobile number including its initial zero", () => {
+    expect(CENTRE.gsm).toBe("0638762113");
+  });
   beforeEach(() => localStorage.clear());
   it("places Arabic first and French second in bilingual attestations", () => {
     expect(attestationLanguages("bilingual")).toEqual(["ar", "fr"]);

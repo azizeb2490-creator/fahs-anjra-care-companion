@@ -3,9 +3,9 @@ import type { Attestation, AttestationTemplate, Resident } from "./types";
 
 export const CENTRE = {
   name: biText("Centre d’accueil des personnes âgées AL Bahraouiyine", "مركز استقبال الأشخاص المسنين البحراويين"),
-  address: biText("Fahs-Anjra, Tanger - Maroc", "فحص أنجرة، طنجة - المغرب"),
-  phone: "",
-  gsm: "",
+  address: biText("Al Bahrouiyine, Fahs Lanjra", "البحراويين، فحص أنجرة"),
+  phone: "0539300476",
+  gsm: "0638762113",
   email: "cente.accueil.alkhayr@gmail.com",
   logoUrl: "",
 };
