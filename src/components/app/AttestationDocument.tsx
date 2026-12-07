@@ -168,6 +168,16 @@ export async function printAttestation(attestation: Attestation): Promise<void> 
     else frame.addEventListener("load", () => resolve(), { once: true });
   });
   await win.document.fonts.ready;
+  await Promise.all(
+    Array.from(win.document.images).map(
+      (img) =>
+        new Promise<void>((resolve) => {
+          if (img.complete) resolve();
+          img.addEventListener("load", () => resolve(), { once: true });
+          img.addEventListener("error", () => resolve(), { once: true });
+        }),
+    ),
+  );
   win.addEventListener("afterprint", () => frame.remove(), { once: true });
   win.focus();
   win.print();

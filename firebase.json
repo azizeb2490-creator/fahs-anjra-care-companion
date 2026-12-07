@@ -3,6 +3,16 @@
   "hosting": {
     "public": ".output/public",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "_headers"],
-    "rewrites": [{ "source": "**", "destination": "/_shell.html" }]
+    "rewrites": [{ "source": "**", "destination": "/_shell.html" }],
+    "headers": [
+      {
+        "source": "**/*.@(html)",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "/logo-capa.png",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+      }
+    ]
   }
 }
