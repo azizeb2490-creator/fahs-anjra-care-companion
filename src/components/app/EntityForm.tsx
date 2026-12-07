@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Sheet,
   SheetContent,
@@ -12,9 +12,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { cleanBi, hasBiValue, pickBi, readBi, type BiValue } from "@/lib/bi";
+import { cleanBi, hasBiValue, pickBi, readBi, type BiValue, type Lang } from "@/lib/bi";
 import { useI18n } from "@/lib/i18n";
+import { insertAtCaret, type InsertTableOption } from "@/lib/insert-fields";
 import type { AttestationCustomField, Contact } from "@/lib/types";
+import { InsertFieldPicker } from "./InsertFieldPicker";
 
 export type Field = {
   name: string;
@@ -36,6 +38,7 @@ export type Field = {
   half?: boolean;
   required?: boolean;
   placeholder?: string;
+  insert?: boolean;
 };
 export type Values = Record<string, unknown>;
 
@@ -49,6 +52,8 @@ function BilingualPair({
   frTag,
   arTag,
   error,
+  insertTables,
+  insertPreferredResidentId,
 }: {
   id: string;
   value: unknown;
@@ -59,9 +64,33 @@ function BilingualPair({
   frTag: string;
   arTag: string;
   error?: string | undefined;
+  insertTables?: InsertTableOption[];
+  insertPreferredResidentId?: string;
 }) {
+  const { lang } = useI18n();
   const { fr, ar } = readBi(value);
+  const [insertSide, setInsertSide] = useState<Lang>(lang);
+  const frRef = useRef<HTMLTextAreaElement>(null);
+  const arRef = useRef<HTMLTextAreaElement>(null);
   const wrapClass = multiline ? "space-y-1.5" : "grid grid-cols-1 gap-1.5 sm:grid-cols-2";
+
+  const insertValue = (picked: BiValue) => {
+    const isAr = insertSide === "ar";
+    const snippet = pickBi(picked, insertSide).trim();
+    if (!snippet) return;
+    const current = isAr ? ar : fr;
+    const element = isAr ? arRef.current : frRef.current;
+    const start = element?.selectionStart ?? current.length;
+    const end = element?.selectionEnd ?? start;
+    const result = insertAtCaret(current, start, end, snippet);
+    onChange(isAr ? { fr, ar: result.text } : { fr: result.text, ar });
+    if (element) {
+      window.setTimeout(() => {
+        element.focus();
+        element.setSelectionRange(result.caret, result.caret);
+      }, 0);
+    }
+  };
 
   const renderControl = (side: "fr" | "ar", text: string, placeholder: string, tag: string) => {
     const dir = side === "ar" ? "rtl" : "ltr";
@@ -79,12 +108,14 @@ function BilingualPair({
         {multiline ? (
           <Textarea
             id={inputId}
+            ref={side === "fr" ? frRef : arRef}
             dir={dir}
             rows={2}
             value={text}
             placeholder={placeholder}
             aria-invalid={!!error}
             className="pe-9"
+            onFocus={() => setInsertSide(side)}
             onChange={(e) => handle(e.target.value)}
           />
         ) : (
@@ -104,6 +135,21 @@ function BilingualPair({
 
   return (
     <div className="space-y-1">
+      {multiline && insertTables && insertTables.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 pb-0.5">
+          <InsertFieldPicker
+            tables={insertTables}
+            target={insertSide}
+            {...(insertPreferredResidentId
+              ? { preferredResidentId: insertPreferredResidentId }
+              : {})}
+            onInsert={insertValue}
+          />
+          <span className="text-[10px] text-muted-foreground">
+            {lang === "ar" ? "يُدرج في آخر حقل نشط" : "Inséré dans la zone de texte active"}
+          </span>
+        </div>
+      )}
       <div className={wrapClass}>
         {renderControl("fr", fr, frPlaceholder, frTag)}
         {renderControl("ar", ar, arPlaceholder, arTag)}
@@ -124,6 +170,8 @@ export function EntityForm({
   onDelete,
   extra,
   onValuesChange,
+  insertTables,
+  insertPreferredResidentId,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -135,6 +183,8 @@ export function EntityForm({
   onDelete?: () => void;
   extra?: ReactNode;
   onValuesChange?: (values: Values, changedKey: string) => Values;
+  insertTables?: InsertTableOption[];
+  insertPreferredResidentId?: string;
 }) {
   const { lang, dir, t } = useI18n();
   const [v, setV] = useState<Values>(initial);
@@ -186,7 +236,13 @@ export function EntityForm({
       await onSubmit(cleaned);
       onOpenChange(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : (lang === "ar" ? "تعذر الحفظ" : "Impossible d’enregistrer."));
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : lang === "ar"
+            ? "تعذر الحفظ"
+            : "Impossible d’enregistrer.",
+      );
     } finally {
       setBusy(false);
     }
@@ -212,25 +268,97 @@ export function EntityForm({
             if (f.type === "custom-fields") {
               const list = (val as AttestationCustomField[] | undefined) ?? [];
               const update = (index: number, data: Partial<AttestationCustomField>) =>
-                set(f.name, list.map((item, i) => i === index ? { ...item, ...data } : item));
-              return <div key={f.name} className="col-span-2 space-y-3">
-                <Label>{f.label}</Label>
-                {list.map((item, i) => <div key={i} className="space-y-2 border-b pb-3">
-                  <div className="flex items-center gap-2">
-                    <Input aria-label={lang === "ar" ? "مفتاح الحقل" : "Clé du champ"} dir="ltr" value={item.key} placeholder="motif" required onChange={(e) => update(i, { key: e.target.value })} />
-                    <select aria-label={lang === "ar" ? "نوع الحقل" : "Type du champ"} className="h-9 rounded-md border bg-background px-2 text-sm" value={item.type ?? "text"} onChange={(e) => update(i, { type: e.target.value as "text" | "date" | "textarea" })}>
-                      <option value="text">{lang === "ar" ? "نص" : "Texte"}</option>
-                      <option value="date">{t.forms.date}</option>
-                      <option value="textarea">{lang === "ar" ? "نص طويل" : "Texte long"}</option>
-                    </select>
-                    <Button type="button" variant="ghost" size="icon" aria-label={lang === "ar" ? "حذف الحقل" : "Retirer le champ"} onClick={() => set(f.name, list.filter((_, j) => j !== i))}><Trash2 className="size-4" /></Button>
-                  </div>
-                  <BilingualPair id={`${id}-${i}-label`} value={item.label} onChange={(label) => update(i, { label })} frPlaceholder="Libellé français" arPlaceholder="عنوان الحقل بالعربية" frTag="FR" arTag="AR" />
-                  <BilingualPair id={`${id}-${i}-placeholder`} value={item.placeholder} onChange={(placeholder) => update(i, { placeholder })} frPlaceholder="Indication de saisie" arPlaceholder="نص توضيحي" frTag="FR" arTag="AR" />
-                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={item.required ?? false} onChange={(e) => update(i, { required: e.target.checked })} />{lang === "ar" ? "إلزامي" : "Obligatoire"}</label>
-                </div>)}
-                <Button type="button" variant="outline" size="sm" onClick={() => set(f.name, [...list, { key: "", label: { fr: "", ar: "" }, type: "text", required: false }])}><Plus className="size-4" />{lang === "ar" ? "إضافة حقل" : "Ajouter un champ"}</Button>
-              </div>;
+                set(
+                  f.name,
+                  list.map((item, i) => (i === index ? { ...item, ...data } : item)),
+                );
+              return (
+                <div key={f.name} className="col-span-2 space-y-3">
+                  <Label>{f.label}</Label>
+                  {list.map((item, i) => (
+                    <div key={i} className="space-y-2 border-b pb-3">
+                      <div className="flex items-center gap-2">
+                        <Input
+                          aria-label={lang === "ar" ? "مفتاح الحقل" : "Clé du champ"}
+                          dir="ltr"
+                          value={item.key}
+                          placeholder="motif"
+                          required
+                          onChange={(e) => update(i, { key: e.target.value })}
+                        />
+                        <select
+                          aria-label={lang === "ar" ? "نوع الحقل" : "Type du champ"}
+                          className="h-9 rounded-md border bg-background px-2 text-sm"
+                          value={item.type ?? "text"}
+                          onChange={(e) =>
+                            update(i, { type: e.target.value as "text" | "date" | "textarea" })
+                          }
+                        >
+                          <option value="text">{lang === "ar" ? "نص" : "Texte"}</option>
+                          <option value="date">{t.forms.date}</option>
+                          <option value="textarea">
+                            {lang === "ar" ? "نص طويل" : "Texte long"}
+                          </option>
+                        </select>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={lang === "ar" ? "حذف الحقل" : "Retirer le champ"}
+                          onClick={() =>
+                            set(
+                              f.name,
+                              list.filter((_, j) => j !== i),
+                            )
+                          }
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </div>
+                      <BilingualPair
+                        id={`${id}-${i}-label`}
+                        value={item.label}
+                        onChange={(label) => update(i, { label })}
+                        frPlaceholder="Libellé français"
+                        arPlaceholder="عنوان الحقل بالعربية"
+                        frTag="FR"
+                        arTag="AR"
+                      />
+                      <BilingualPair
+                        id={`${id}-${i}-placeholder`}
+                        value={item.placeholder}
+                        onChange={(placeholder) => update(i, { placeholder })}
+                        frPlaceholder="Indication de saisie"
+                        arPlaceholder="نص توضيحي"
+                        frTag="FR"
+                        arTag="AR"
+                      />
+                      <label className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={item.required ?? false}
+                          onChange={(e) => update(i, { required: e.target.checked })}
+                        />
+                        {lang === "ar" ? "إلزامي" : "Obligatoire"}
+                      </label>
+                    </div>
+                  ))}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      set(f.name, [
+                        ...list,
+                        { key: "", label: { fr: "", ar: "" }, type: "text", required: false },
+                      ])
+                    }
+                  >
+                    <Plus className="size-4" />
+                    {lang === "ar" ? "إضافة حقل" : "Ajouter un champ"}
+                  </Button>
+                </div>
+              );
             }
 
             if (f.type === "checkbox") {
@@ -338,6 +466,10 @@ export function EntityForm({
                     frTag={t.common.frTag}
                     arTag={t.common.arTag}
                     error={errors[f.name]}
+                    {...(f.insert && insertTables ? { insertTables } : {})}
+                    {...(f.insert && insertPreferredResidentId
+                      ? { insertPreferredResidentId }
+                      : {})}
                   />
                   {f.suggestions && f.suggestions.length > 0 && (
                     <div className="flex flex-wrap gap-1 pt-0.5">
@@ -362,7 +494,12 @@ export function EntityForm({
               );
             }
 
-            const common = { id, value: (val as string) ?? "", required: f.required, placeholder: f.placeholder };
+            const common = {
+              id,
+              value: (val as string) ?? "",
+              required: f.required,
+              placeholder: f.placeholder,
+            };
             const isLtrInput = f.type === "date" || f.type === "time" || f.type === "tel";
             return (
               <div key={f.name} className={`${span} space-y-1.5`}>

@@ -2,8 +2,13 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { listAll, addRow, updateRow, removeRow } from "./db";
 import type { Col } from "./types";
 
-export function useCollection<T>(c: Col) {
-  return useQuery({ queryKey: [c], queryFn: () => listAll<T>(c), staleTime: 5 * 60_000 });
+export function useCollection<T>(c: Col, options: { enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: [c],
+    queryFn: () => listAll<T>(c),
+    staleTime: 5 * 60_000,
+    ...(options.enabled === false ? { enabled: false } : {}),
+  });
 }
 export function useSave(c: Col) {
   const qc = useQueryClient();
