@@ -14,9 +14,10 @@ import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { cleanBi, hasBiValue, pickBi, readBi, type BiValue, type Lang } from "@/lib/bi";
 import { useI18n } from "@/lib/i18n";
-import { insertAtCaret, type InsertTableOption } from "@/lib/insert-fields";
+import { insertAtCaret } from "@/lib/insert-fields";
+import type { AttestationTokenGroup } from "@/lib/attestations";
 import type { AttestationCustomField, Contact } from "@/lib/types";
-import { InsertFieldPicker } from "./InsertFieldPicker";
+import { InsertTokenPicker } from "./InsertTokenPicker";
 
 export type Field = {
   name: string;
@@ -25,6 +26,7 @@ export type Field = {
     | "text"
     | "bilingual"
     | "bilingual-textarea"
+    | "preview-textarea"
     | "date"
     | "time"
     | "select"
@@ -38,7 +40,7 @@ export type Field = {
   half?: boolean;
   required?: boolean;
   placeholder?: string;
-  insert?: boolean;
+  insertTokens?: boolean;
 };
 export type Values = Record<string, unknown>;
 
@@ -52,8 +54,7 @@ function BilingualPair({
   frTag,
   arTag,
   error,
-  insertTables,
-  insertPreferredResidentId,
+  tokenGroups,
 }: {
   id: string;
   value: unknown;
@@ -64,8 +65,7 @@ function BilingualPair({
   frTag: string;
   arTag: string;
   error?: string | undefined;
-  insertTables?: InsertTableOption[];
-  insertPreferredResidentId?: string;
+  tokenGroups?: AttestationTokenGroup[];
 }) {
   const { lang } = useI18n();
   const { fr, ar } = readBi(value);
@@ -74,10 +74,9 @@ function BilingualPair({
   const arRef = useRef<HTMLTextAreaElement>(null);
   const wrapClass = multiline ? "space-y-1.5" : "grid grid-cols-1 gap-1.5 sm:grid-cols-2";
 
-  const insertValue = (picked: BiValue) => {
+  const insertValue = (key: string) => {
     const isAr = insertSide === "ar";
-    const snippet = pickBi(picked, insertSide).trim();
-    if (!snippet) return;
+    const snippet = `{{${key}}}`;
     const current = isAr ? ar : fr;
     const element = isAr ? arRef.current : frRef.current;
     const start = element?.selectionStart ?? current.length;
@@ -135,16 +134,9 @@ function BilingualPair({
 
   return (
     <div className="space-y-1">
-      {multiline && insertTables && insertTables.length > 0 && (
+      {multiline && tokenGroups && tokenGroups.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 pb-0.5">
-          <InsertFieldPicker
-            tables={insertTables}
-            target={insertSide}
-            {...(insertPreferredResidentId
-              ? { preferredResidentId: insertPreferredResidentId }
-              : {})}
-            onInsert={insertValue}
-          />
+          <InsertTokenPicker groups={tokenGroups} target={insertSide} onInsert={insertValue} />
           <span className="text-[10px] text-muted-foreground">
             {lang === "ar" ? "يُدرج في آخر حقل نشط" : "Inséré dans la zone de texte active"}
           </span>
@@ -154,6 +146,85 @@ function BilingualPair({
         {renderControl("fr", fr, frPlaceholder, frTag)}
         {renderControl("ar", ar, arPlaceholder, arTag)}
       </div>
+      {error && <p className="text-xs text-destructive">{error}</p>}
+    </div>
+  );
+}
+
+function PreviewTextarea({
+  id,
+  label,
+  value,
+  onChange,
+  required,
+  error,
+  tokenGroups,
+}: {
+  id: string;
+  label: string;
+  value: unknown;
+  onChange: (next: BiValue) => void;
+  required?: boolean | undefined;
+  error?: string | undefined;
+  tokenGroups?: AttestationTokenGroup[];
+}) {
+  const { lang } = useI18n();
+  const [manual, setManual] = useState(false);
+  const { fr, ar } = readBi(value);
+
+  return (
+    <div className="col-span-2 space-y-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <Label htmlFor={`${id}-preview-fr`}>
+          {label}
+          {required && <span className="ms-1 text-destructive">*</span>}
+        </Label>
+        <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <input
+            id={`${id}-manual`}
+            type="checkbox"
+            checked={manual}
+            className="size-3.5 accent-primary"
+            onChange={(e) => setManual(e.target.checked)}
+          />
+          {lang === "ar" ? "تعديل النص يدوياً" : "Ajuster le texte manuellement"}
+        </label>
+      </div>
+      {manual ? (
+        <BilingualPair
+          id={id}
+          value={value}
+          multiline
+          onChange={onChange}
+          frPlaceholder=""
+          arPlaceholder=""
+          frTag="FR"
+          arTag="AR"
+          {...(error ? { error } : {})}
+          {...(tokenGroups ? { tokenGroups } : {})}
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+          <Textarea
+            id={`${id}-preview-fr`}
+            dir="ltr"
+            rows={4}
+            readOnly
+            value={fr}
+            placeholder={lang === "ar" ? "يُولَّد تلقائياً" : "Généré automatiquement"}
+            className="bg-muted/40"
+          />
+          <Textarea
+            id={`${id}-preview-ar`}
+            dir="rtl"
+            rows={4}
+            readOnly
+            value={ar}
+            placeholder={lang === "ar" ? "يُولَّد تلقائياً" : "Généré automatiquement"}
+            className="bg-muted/40"
+          />
+        </div>
+      )}
       {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
   );
@@ -170,8 +241,7 @@ export function EntityForm({
   onDelete,
   extra,
   onValuesChange,
-  insertTables,
-  insertPreferredResidentId,
+  insertTokenGroups,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -183,8 +253,7 @@ export function EntityForm({
   onDelete?: () => void;
   extra?: ReactNode;
   onValuesChange?: (values: Values, changedKey: string) => Values;
-  insertTables?: InsertTableOption[];
-  insertPreferredResidentId?: string;
+  insertTokenGroups?: AttestationTokenGroup[];
 }) {
   const { lang, dir, t } = useI18n();
   const [v, setV] = useState<Values>(initial);
@@ -210,7 +279,11 @@ export function EntityForm({
     const cleaned: Values = { ...v };
 
     for (const f of fields) {
-      if (f.type === "bilingual" || f.type === "bilingual-textarea") {
+      if (
+        f.type === "bilingual" ||
+        f.type === "bilingual-textarea" ||
+        f.type === "preview-textarea"
+      ) {
         if (f.required && !hasBiValue(v[f.name])) {
           nextErrors[f.name] = t.common.atLeastOneLang;
         } else {
@@ -449,6 +522,23 @@ export function EntityForm({
               );
             }
 
+            if (f.type === "preview-textarea") {
+              return (
+                <PreviewTextarea
+                  key={f.name}
+                  id={id}
+                  label={f.label}
+                  value={val}
+                  onChange={(next) => set(f.name, next)}
+                  required={f.required}
+                  error={errors[f.name]}
+                  {...(f.insertTokens && insertTokenGroups
+                    ? { tokenGroups: insertTokenGroups }
+                    : {})}
+                />
+              );
+            }
+
             if (f.type === "bilingual" || f.type === "bilingual-textarea") {
               return (
                 <div key={f.name} className="col-span-2 space-y-1.5">
@@ -466,9 +556,8 @@ export function EntityForm({
                     frTag={t.common.frTag}
                     arTag={t.common.arTag}
                     error={errors[f.name]}
-                    {...(f.insert && insertTables ? { insertTables } : {})}
-                    {...(f.insert && insertPreferredResidentId
-                      ? { insertPreferredResidentId }
+                    {...(f.insertTokens && insertTokenGroups
+                      ? { tokenGroups: insertTokenGroups }
                       : {})}
                   />
                   {f.suggestions && f.suggestions.length > 0 && (

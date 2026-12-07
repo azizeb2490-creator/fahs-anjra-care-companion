@@ -1,8 +1,14 @@
 import { biText, type BiText, type BiValue } from "./bi";
 
 export type Col =
-  "residents" | "resident_movements" | "staff" | "staff_records" | "appointments" | "daily_notes"
-  | "attestation_templates" | "attestations";
+  | "residents"
+  | "resident_movements"
+  | "staff"
+  | "staff_records"
+  | "appointments"
+  | "daily_notes"
+  | "attestation_templates"
+  | "attestations";
 
 export interface AttestationCustomField {
   key: string;
@@ -12,12 +18,15 @@ export interface AttestationCustomField {
   placeholder?: BiText;
 }
 
+export type AttestationSubjectType = "resident" | "staff" | "other";
+
 export interface AttestationTemplate {
   id: string;
   code: string;
   title: BiText;
   description?: BiText;
   category?: string;
+  subjectType?: AttestationSubjectType;
   bodyTemplate: BiText;
   customFields: AttestationCustomField[];
   active: boolean;
@@ -30,8 +39,12 @@ export interface Attestation {
   templateId: string;
   templateCode: string;
   templateTitle: BiText;
+  subjectType?: AttestationSubjectType;
   residentId?: string;
   residentSnapshot?: { fullName: BiText; birthDate?: string; room?: string };
+  staffId?: string;
+  staffSnapshot?: { fullName: BiText; role?: BiText; hireDate?: string };
+  subjectName?: BiText;
   langMode: "fr" | "ar" | "bilingual";
   customValues: Record<string, string>;
   resolvedBody: BiText;

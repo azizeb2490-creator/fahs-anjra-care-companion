@@ -37,13 +37,28 @@ function changeControl(id: string, value: string) {
   fireEvent.change(control, { target: { value } });
 }
 
+const preview = (id: string) => document.getElementById(id) as HTMLTextAreaElement | null;
+
+const openTokenPicker = async () => {
+  fireEvent.click(screen.getByRole("button", { name: "Insérer un champ du modèle" }));
+  const list = await waitFor(
+    () => {
+      const found = document.querySelector("[cmdk-list]");
+      if (!found) throw new Error("Token picker is not open");
+      return found as HTMLElement;
+    },
+    { timeout: 3000 },
+  );
+  return list;
+};
+
 describe("Attestation issuance through the form", () => {
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
   });
   afterEach(() => cleanup());
-  it("saves a manually edited bilingual attestation and reads back its structured archive", async () => {
+  it("generates the attestation automatically and saves an optional manual edit", async () => {
     const model = initialAttestationTemplates[1];
     if (!model) throw new Error("Missing fixture");
     const templateId = await addRow("attestation_templates", { ...model });
@@ -58,33 +73,23 @@ describe("Attestation issuance through the form", () => {
       dietaryNotes: "",
       contacts: [],
     });
-    const client = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-    });
-    render(
-      <I18nProvider>
-        <QueryClientProvider client={client}>
-          <FormProvider>
-            <AttestationsPage />
-          </FormProvider>
-        </QueryClientProvider>
-      </I18nProvider>,
-    );
+    const { client } = mountHistory();
     const newButton = screen.getByRole("button", { name: "Nouvelle attestation" });
     await waitFor(() => expect(newButton).toBeEnabled());
     fireEvent.click(newButton);
     await screen.findByRole("option", { name: "Fatima El Amrani · ch. 101" });
-    fireEvent.change(screen.getByLabelText("Type d’attestation"), {
-      target: { value: templateId },
+    changeControl("f-templateId", templateId);
+    changeControl("f-residentId", residentId);
+    changeControl("f-issuedDate", "2026-12-05");
+    changeControl("f-reference", "ATT-2026-0012");
+    changeControl("f-custom_sortie", "2026-12-06");
+    changeControl("f-custom_retour", "2026-12-08");
+    changeControl("f-custom_motif", "Visite familiale / زيارة عائلية");
+    await waitFor(() => {
+      expect(preview("f-resolvedBody-preview-fr")?.value).toContain("Fatima El Amrani");
+      expect(preview("f-resolvedBody-preview-ar")?.value).toContain("فاطمة العمراني");
     });
-    fireEvent.change(screen.getByLabelText("Résident"), { target: { value: residentId } });
-    fireEvent.change(screen.getByLabelText("Date d’émission"), { target: { value: "2026-12-05" } });
-    fireEvent.change(screen.getByLabelText("Référence"), { target: { value: "ATT-2026-0012" } });
-    fireEvent.change(screen.getByLabelText("Date de sortie"), { target: { value: "2026-12-06" } });
-    fireEvent.change(screen.getByLabelText("Date de retour"), { target: { value: "2026-12-08" } });
-    fireEvent.change(screen.getByLabelText("Motif"), {
-      target: { value: "Visite familiale / زيارة عائلية" },
-    });
+    fireEvent.click(document.getElementById("f-resolvedBody-manual") as HTMLInputElement);
     fireEvent.change(document.getElementById("f-resolvedBody-fr") as HTMLTextAreaElement, {
       target: { value: "Texte français modifié manuellement." },
     });
@@ -95,6 +100,7 @@ describe("Attestation issuance through the form", () => {
     await waitFor(async () => expect(await listAll<Attestation>("attestations")).toHaveLength(1));
     const saved = (await listAll<Attestation>("attestations"))[0];
     expect(saved?.reference).toBe("ATT-2026-0012");
+    expect(saved?.subjectType).toBe("resident");
     expect(saved?.langMode).toBe("bilingual");
     expect(saved?.residentSnapshot?.fullName).toEqual({
       fr: "Fatima El Amrani",
@@ -112,102 +118,41 @@ describe("Attestation issuance through the form", () => {
     client.clear();
   });
 
-  it("inserts a live field from another Firestore table at the caret while writing the final text", async () => {
-    const model = initialAttestationTemplates[0];
-    if (!model) throw new Error("Missing fixture");
-    await addRow("attestation_templates", { ...model });
-    const residentId = await addRow("residents", {
-      firstName: { fr: "Fatima", ar: "فاطمة" },
-      lastName: { fr: "El Amrani", ar: "العمراني" },
-      birthDate: "1945-03-12",
-      room: "101",
-      admissionDate: "2025-01-10",
-      status: "Présent",
-      departureDate: "",
-      dietaryNotes: "",
-      contacts: [],
-    });
-    const otherResidentId = await addRow("residents", {
-      firstName: { fr: "Mohamed", ar: "محمد" },
-      lastName: { fr: "Tazi", ar: "تازي" },
-      birthDate: "1950-01-01",
-      room: "102",
-      admissionDate: "2025-02-01",
-      status: "Présent",
-      departureDate: "",
-      dietaryNotes: "",
-      contacts: [],
-    });
-    await addRow("appointments", {
-      residentId,
-      residentName: { fr: "Fatima El Amrani", ar: "فاطمة العمراني" },
-      category: "Médecin",
-      date: "2026-12-09",
-      time: "10:30",
-      location: { fr: "Hôpital Mohammed V, Tanger", ar: "مستشفى محمد الخامس، طنجة" },
-      companion: { fr: "", ar: "" },
-      transport: { fr: "Taxi", ar: "سيارة أجرة" },
-      status: "Programmé",
-      notes: { fr: "", ar: "" },
-    });
-    await addRow("appointments", {
-      residentId: otherResidentId,
-      residentName: { fr: "Mohamed Tazi", ar: "محمد تازي" },
-      category: "Hôpital",
-      date: "2026-12-10",
-      time: "11:00",
-      location: { fr: "Centre de santé Fahs-Anjra", ar: "المركز الصحي فحص أنجرة" },
-      companion: { fr: "", ar: "" },
-      transport: { fr: "Ambulance", ar: "سيارة إسعاف" },
-      status: "Programmé",
-      notes: { fr: "", ar: "" },
-    });
-    const { client } = mountHistory(residentId);
-    const newButton = screen.getByRole("button", { name: "Nouvelle attestation" });
-    await waitFor(() => expect(newButton).toBeEnabled());
-    fireEvent.click(newButton);
-    await screen.findByRole("option", { name: "Fatima El Amrani · ch. 101" });
-
-    const textarea = document.getElementById("f-resolvedBody-fr") as HTMLTextAreaElement;
+  it("inserts model tokens at the caret while writing a type, restricted to its subject", async () => {
+    const { client } = mountHistory();
+    const newType = screen.getByRole("button", { name: "Nouveau type" });
+    await waitFor(() => expect(newType).toBeEnabled());
+    fireEvent.click(newType);
+    const textarea = document.getElementById("f-bodyTemplate-fr") as HTMLTextAreaElement;
     fireEvent.focus(textarea);
     fireEvent.change(textarea, { target: { value: "Fait pour" } });
-    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-
-    fireEvent.click(screen.getByRole("button", { name: "Insérer une donnée depuis les tables" }));
-    const pickerList = async () => {
-      const node = await waitFor(
-        () => {
-          const found = document.querySelector("[cmdk-list]");
-          if (!found) throw new Error("Picker is not open");
-          return found;
-        },
-        { timeout: 3000 },
-      );
-      return node as HTMLElement;
-    };
-
-    const tablesList = await pickerList();
-    await waitFor(() => {
-      const item = within(tablesList).getByText("Rendez-vous").closest("[cmdk-item]");
-      expect(item).toHaveTextContent("2");
+    textarea.setSelectionRange(11, 11);
+    const residentTokens = await openTokenPicker();
+    fireEvent.click(within(residentTokens).getByText("Nom complet"));
+    await waitFor(() => expect(textarea).toHaveValue("Fait pour {{resident.fullName}}"));
+    changeControl("f-bodyTemplate-fr", "");
+    textarea.setSelectionRange(0, 0);
+    changeControl("f-subjectType", "staff");
+    const staffTokens = await openTokenPicker();
+    expect(within(staffTokens).getByText("Fonction")).toBeInTheDocument();
+    expect(within(staffTokens).queryByText("Chambre")).toBeNull();
+    fireEvent.click(within(staffTokens).getByText("Nom complet"));
+    await waitFor(() => expect(textarea).toHaveValue("{{staff.fullName}}"));
+    changeControl("f-code", "MODELE_JETONS");
+    changeControl("f-title-fr", "Modèle avec jetons");
+    changeControl("f-bodyTemplate-ar", "وثيقة لـ {{staff.fullName}}.");
+    fireEvent.click(screen.getByRole("button", { name: /^Enregistrer$/ }));
+    await waitFor(async () => expect(await listAll("attestation_templates")).toHaveLength(1));
+    const stored = (await listAll<AttestationTemplate>("attestation_templates"))[0];
+    expect(stored?.subjectType).toBe("staff");
+    expect(stored?.bodyTemplate).toEqual({
+      fr: "{{staff.fullName}}",
+      ar: "وثيقة لـ {{staff.fullName}}.",
     });
-    fireEvent.click(within(tablesList).getByText("Rendez-vous"));
-
-    const recordsList = await pickerList();
-    await waitFor(() =>
-      expect(within(recordsList).getByText(/Fatima El Amrani/)).toBeInTheDocument(),
-    );
-    fireEvent.click(within(recordsList).getByText(/Fatima El Amrani/));
-
-    const fieldsList = await pickerList();
-    await waitFor(() => expect(within(fieldsList).getByText("Lieu")).toBeInTheDocument());
-    fireEvent.click(within(fieldsList).getByText("Lieu"));
-
-    await waitFor(() => expect(textarea).toHaveValue("Fait pour Hôpital Mohammed V, Tanger"));
     client.clear();
   }, 30000);
 
-  it("creates a type during issuance and resumes the existing resident, reference and date", async () => {
+  it("creates a type during issuance and resolves it for the existing resident", async () => {
     const residentId = await addRow("residents", {
       firstName: { fr: "Fatima", ar: "فاطمة" },
       lastName: { fr: "El Amrani", ar: "العمراني" },
@@ -237,15 +182,96 @@ describe("Attestation issuance through the form", () => {
     const template = (await listAll<AttestationTemplate>("attestation_templates"))[0];
     expect(template?.code).toBe("PERSONNALISE");
     expect(screen.getByLabelText("Type d’attestation")).toHaveValue(template?.id);
+    await waitFor(() =>
+      expect(preview("f-resolvedBody-preview-fr")?.value).toBe(
+        "Document pour Fatima El Amrani le 2026-12-03.",
+      ),
+    );
     fireEvent.click(screen.getByRole("button", { name: /^Enregistrer$/ }));
     await waitFor(async () => expect(await listAll<Attestation>("attestations")).toHaveLength(1));
     const issued = (await listAll<Attestation>("attestations"))[0];
+    expect(issued?.subjectType).toBe("resident");
     expect(issued?.resolvedBody).toEqual({
       fr: "Document pour Fatima El Amrani le 2026-12-03.",
       ar: "وثيقة للمقيم فاطمة العمراني بتاريخ 2026-12-03.",
     });
     client.clear();
-  });
+  }, 30000);
+
+  it("issues staff and free-form subject attestations from their declared type", async () => {
+    const staffTemplateId = await addRow("attestation_templates", {
+      code: "PERSONNEL",
+      subjectType: "staff",
+      title: { fr: "Attestation de travail", ar: "شهادة عمل" },
+      bodyTemplate: {
+        fr: "{{staff.fullName}} — {{staff.role}}",
+        ar: "{{staff.fullName}} — {{staff.role}}",
+      },
+      customFields: [],
+      active: true,
+      updatedAt: "2026-12-05",
+    });
+    await addRow("attestation_templates", {
+      code: "AUTRE",
+      subjectType: "other",
+      title: { fr: "Attestation nominative", ar: "شهادة اسمية" },
+      bodyTemplate: { fr: "{{subject.fullName}}", ar: "{{subject.fullName}}" },
+      customFields: [],
+      active: true,
+      updatedAt: "2026-12-05",
+    });
+    const staffId = await addRow("staff", {
+      firstName: { fr: "Rachid", ar: "رشيد" },
+      lastName: { fr: "Alaoui", ar: "العلوي" },
+      role: { fr: "Cuisine", ar: "المطبخ" },
+      phone: "0612345678",
+      hireDate: "2020-02-01",
+      endDate: "",
+      status: "Actif",
+      notes: "",
+    });
+    const { client } = mountHistory();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Nouvelle attestation" })).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Nouvelle attestation" }));
+    await screen.findByRole("option", { name: "Attestation de travail" });
+    changeControl("f-templateId", staffTemplateId);
+    await screen.findByRole("option", { name: "Rachid Alaoui · Cuisine" });
+    changeControl("f-staffId", staffId);
+    changeControl("f-reference", "ATT-2026-0101");
+    await waitFor(() =>
+      expect(preview("f-resolvedBody-preview-fr")?.value).toBe("Rachid Alaoui — Cuisine"),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^Enregistrer$/ }));
+    await waitFor(async () => expect(await listAll<Attestation>("attestations")).toHaveLength(1));
+    const staffAttestation = (await listAll<Attestation>("attestations"))[0];
+    expect(staffAttestation?.subjectType).toBe("staff");
+    expect(staffAttestation?.staffId).toBe(staffId);
+    expect(staffAttestation?.staffSnapshot?.fullName).toEqual({
+      fr: "Rachid Alaoui",
+      ar: "رشيد العلوي",
+    });
+    expect(staffAttestation?.residentId).toBeUndefined();
+    fireEvent.click(screen.getByRole("button", { name: "Nouvelle attestation" }));
+    await screen.findByRole("option", { name: "Attestation nominative" });
+    changeControl(
+      "f-templateId",
+      (await listAll<AttestationTemplate>("attestation_templates")).find((t) => t.code === "AUTRE")
+        ?.id ?? "",
+    );
+    changeControl("f-subjectName-fr", "M. Dupont");
+    changeControl("f-subjectName-ar", "السيد دوبون");
+    changeControl("f-reference", "ATT-2026-0102");
+    await waitFor(() => expect(preview("f-resolvedBody-preview-fr")?.value).toBe("M. Dupont"));
+    fireEvent.click(screen.getByRole("button", { name: /^Enregistrer$/ }));
+    await waitFor(async () => expect(await listAll<Attestation>("attestations")).toHaveLength(2));
+    const rows = await listAll<Attestation>("attestations");
+    const other = rows.find((row) => row.reference === "ATT-2026-0102");
+    expect(other?.subjectType).toBe("other");
+    expect(other?.subjectName).toEqual({ fr: "M. Dupont", ar: "السيد دوبون" });
+    client.clear();
+  }, 30000);
 
   it("reads resident history after reload and prints archived content even when its template and resident were deleted", async () => {
     const model = initialAttestationTemplates[0];
@@ -311,6 +337,7 @@ describe("Attestation issuance through the form", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Nouvelle attestation" }));
     changeControl("f-reference", "BROUILLON-41");
+    fireEvent.click(document.getElementById("f-resolvedBody-manual") as HTMLInputElement);
     changeControl("f-resolvedBody-fr", "Mon texte manuel.");
     const newType = screen.getAllByRole("button", { name: "Nouveau type" }).at(-1);
     if (!newType) throw new Error("Missing new type button");
@@ -319,7 +346,7 @@ describe("Attestation issuance through the form", () => {
     fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
     await screen.findByLabelText("Date d’émission");
     expect(screen.getByLabelText("Référence")).toHaveValue("BROUILLON-41");
-    expect(document.getElementById("f-resolvedBody-fr")).toHaveValue("Mon texte manuel.");
+    expect(preview("f-resolvedBody-preview-fr")).toHaveValue("Mon texte manuel.");
     expect(await listAll("attestation_templates")).toHaveLength(0);
     client.clear();
   });

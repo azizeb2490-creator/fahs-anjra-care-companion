@@ -2,7 +2,11 @@ import { biText, joinBi } from "./bi";
 import { bulkInsert, listAll, newId } from "./db";
 import { addDays, todayISO } from "./dates";
 import type { Attestation, Col, Resident } from "./types";
-import { initialAttestationTemplates, nextAttestationReference, resolveAttestationBody } from "./attestations";
+import {
+  initialAttestationTemplates,
+  nextAttestationReference,
+  resolveAttestationBody,
+} from "./attestations";
 import { readBi } from "./bi";
 
 export async function loadDemoData() {
@@ -294,25 +298,54 @@ export async function loadDemoData() {
     },
   ];
 
-  const templateRows = initialAttestationTemplates.map((template) => ({ ...template, id: newId(), updatedAt: new Date().toISOString() }));
+  const templateRows = initialAttestationTemplates.map((template) => ({
+    ...template,
+    id: newId(),
+    updatedAt: new Date().toISOString(),
+  }));
   const firstTemplate = templateRows[0];
   if (!firstTemplate) throw new Error("Modèle de démonstration introuvable.");
   const first = residentAt(0);
   const demoResident: Resident = {
-    id: first.id, firstName: readBi(first.firstName), lastName: readBi(first.lastName),
-    birthDate: String(first.birthDate ?? ""), room: String(first.room ?? ""),
-    admissionDate: first.admissionDate, departureDate: "", status: first.status,
-    dietaryNotes: readBi(first.dietaryNotes), contacts: first.contacts,
+    id: first.id,
+    firstName: readBi(first.firstName),
+    lastName: readBi(first.lastName),
+    birthDate: String(first.birthDate ?? ""),
+    room: String(first.room ?? ""),
+    admissionDate: first.admissionDate,
+    departureDate: "",
+    status: first.status,
+    dietaryNotes: readBi(first.dietaryNotes),
+    contacts: first.contacts,
   };
   const reference = nextAttestationReference(await listAll<Attestation>("attestations"), t);
-  const attestationRows = [{
-    id: newId(), reference, templateId: firstTemplate.id, templateCode: firstTemplate.code,
-    templateTitle: firstTemplate.title, residentId: first.id,
-    residentSnapshot: { fullName: rn(0), birthDate: demoResident.birthDate, room: demoResident.room },
-    langMode: "bilingual", customValues: {},
-    resolvedBody: resolveAttestationBody(firstTemplate, demoResident, t, reference, {}),
-    issuedDate: t, createdAt: new Date().toISOString(),
-  }];
+  const attestationRows = [
+    {
+      id: newId(),
+      reference,
+      templateId: firstTemplate.id,
+      templateCode: firstTemplate.code,
+      templateTitle: firstTemplate.title,
+      subjectType: "resident" as const,
+      residentId: first.id,
+      residentSnapshot: {
+        fullName: rn(0),
+        birthDate: demoResident.birthDate,
+        room: demoResident.room,
+      },
+      langMode: "bilingual",
+      customValues: {},
+      resolvedBody: resolveAttestationBody(
+        firstTemplate,
+        { type: "resident", resident: demoResident },
+        t,
+        reference,
+        {},
+      ),
+      issuedDate: t,
+      createdAt: new Date().toISOString(),
+    },
+  ];
   const sets: [Col, Record<string, unknown>[]][] = [
     ["residents", r],
     ["staff", s],
