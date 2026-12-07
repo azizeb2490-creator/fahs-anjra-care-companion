@@ -18,7 +18,7 @@ export const CENTRE = {
   phone: "0539300476",
   gsm: "0638762113",
   email: "cente.accueil.alkhayr@gmail.com",
-  logoUrl: "",
+  logoUrl: "/logo-capa.png",
 };
 
 export function attestationLanguages(mode: Attestation["langMode"]): Lang[] {

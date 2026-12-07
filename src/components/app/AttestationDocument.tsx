@@ -14,7 +14,7 @@ export const attestationDocumentCss = `
 .attestation-document table { width: 100%; border-collapse: collapse; table-layout: fixed; flex: 1 1 auto; }
 .attestation-document td { padding: 0; }
 .attestation-document header { border-bottom: 1px solid var(--document-rule); padding-bottom: 4mm; margin-bottom: 5mm; }
-.attestation-document header img { width: 20mm; height: 20mm; object-fit: contain; margin: 0 auto 3mm; display: block; }
+.attestation-document header img { height: 26mm; width: auto; max-width: 55mm; object-fit: contain; margin: 0 auto 3mm; display: block; }
 .attestation-document .centre-name { text-align: center; font-weight: 600; font-size: 15px; }
 .attestation-document [lang=ar] { font-family: 'IBM Plex Sans Arabic', Arial, sans-serif; }
 .attestation-document .document-metadata { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2mm; font-size: 11px; margin-top: 3mm; }
@@ -159,7 +159,7 @@ export async function printAttestation(attestation: Attestation): Promise<void> 
     .map((name) => `${name}:${styles.getPropertyValue(name)};`)
     .join("");
   win.document.write(
-    `<!doctype html><html lang="${attestation.langMode === "fr" ? "fr" : "ar"}"><head><meta charset="utf-8"><title></title><style>:root{${printTokens}}body{margin:0}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"></head><body>${renderToStaticMarkup(<AttestationDocument attestation={attestation} />)}</body></html>`,
+    `<!doctype html><html lang="${attestation.langMode === "fr" ? "fr" : "ar"}"><head><meta charset="utf-8"><base href="${window.location.origin}/"><title></title><style>:root{${printTokens}}body{margin:0}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"></head><body>${renderToStaticMarkup(<AttestationDocument attestation={attestation} />)}</body></html>`,
   );
   win.document.close();
   win.document.title = attestation.reference;
