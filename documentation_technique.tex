@@ -1,0 +1,875 @@
+%================================================================
+% Documentation Technique et Fonctionnelle
+% Centre d'Accueil des Personnes Âgées – Fahs-Anjra (Tanger)
+% Application de Gestion Quotidienne – Version bilingue FR/AR
+%================================================================
+\documentclass[12pt,a4paper]{article}
+
+%--- Encodage et langues
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+
+%--- Mise en page
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.8cm, right=2.8cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+%--- Couleurs et liens
+\usepackage[dvipsnames]{xcolor}
+\definecolor{capaBlue}{RGB}{41, 98, 162}
+\definecolor{capaBrown}{RGB}{120, 60, 20}
+\definecolor{capaGray}{RGB}{90, 90, 90}
+\definecolor{codebg}{RGB}{245, 245, 245}
+\usepackage[colorlinks=true, linkcolor=capaBlue, urlcolor=capaBlue, citecolor=capaBlue]{hyperref}
+
+%--- Graphiques et images
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{wrapfig}
+
+%--- Tableaux
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{longtable}
+
+%--- Code source
+\usepackage{listings}
+\usepackage{textcomp}
+
+\lstset{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{capaGray},
+  keywordstyle=\color{capaBlue}\bfseries,
+  stringstyle=\color{capaBrown},
+  commentstyle=\color{capaGray}\itshape,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{capaGray},
+  numbersep=5pt,
+  xleftmargin=10pt,
+}
+
+%--- Icônes et puces
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{fontawesome5}
+
+%--- En-tête et pied de page
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{capaGray}\textit{CAPA Fahs-Anjra – Documentation Technique}}
+\fancyhead[R]{\small\color{capaGray}\thepage}
+\fancyfoot[C]{\small\color{capaGray}Confidentiel – Usage interne uniquement}
+\renewcommand{\headrulewidth}{0.4pt}
+
+%--- Boîtes colorées
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\newtcolorbox{infobox}[1][]{
+  colback=blue!5!white, colframe=capaBlue, fonttitle=\bfseries,
+  title={#1}, breakable, sharp corners=south
+}
+\newtcolorbox{warnbox}[1][]{
+  colback=orange!8!white, colframe=orange!70!black, fonttitle=\bfseries,
+  title={#1}, breakable, sharp corners=south
+}
+\newtcolorbox{secretbox}[1][]{
+  colback=red!5!white, colframe=red!60!black, fonttitle=\bfseries,
+  title={#1}, breakable, sharp corners=south
+}
+
+%--- Titre, sections
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{capaBlue}}{}{0em}{\thesection\quad}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{capaBrown}}{}{0em}{\thesubsection\quad}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{capaGray}}{}{0em}{\thesubsubsection\quad}
+
+%================================================================
+\begin{document}
+
+%----------------------------------------------------------------
+% PAGE DE GARDE
+%----------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{1cm}
+
+  % Logo (à placer dans le même dossier Overleaf, nommé logo_capa.png)
+  % Télécharger l'image depuis le fichier joint et la renommer logo_capa.png
+  \includegraphics[width=5.5cm]{logo_capa.png}
+
+  \vspace{1.2cm}
+  {\large\bfseries\color{capaBrown}
+    مركز استقبال الأشخاص المسنين\\[0.3em]
+    بالبحراويين، فحص أنجرة
+  }\\[0.5em]
+  {\large\bfseries\color{capaBlue}
+    Centre d'Accueil des Personnes Âgées\\
+    Al Bahraouiyine – Province Fahs-Anjra
+  }
+
+  \vspace{1cm}
+  \hrule height 1.5pt
+  \vspace{0.4cm}
+
+  {\Huge\bfseries\color{capaBlue} Documentation Technique}\\[0.5em]
+  {\Huge\bfseries\color{capaBrown} et Fonctionnelle}
+
+  \vspace{0.4cm}
+  {\large Application de Gestion Quotidienne – Interface bilingue Français / العربية}
+  \vspace{0.4cm}
+  \hrule height 1.5pt
+
+  \vfill
+
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Version} & 1.0 – Bilingue FR/AR \\
+    \textbf{Date de rédaction} & \today \\
+    \textbf{Statut} & Document de passation \\
+    \textbf{Classification} & Usage interne – Confidentiel \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{1.2cm}
+
+  \begin{tabular}{ll}
+    \faEnvelope\quad & \href{mailto:centre.accueil.alkhayr@gmail.com}{centre.accueil.alkhayr@gmail.com} \\[4pt]
+    \faPhone\quad    & 0539\,300\,476 \\[4pt]
+    \faMobile\quad   & 0638\,762\,113 \\
+  \end{tabular}
+
+\end{titlepage}
+
+%----------------------------------------------------------------
+% TABLE DES MATIÈRES
+%----------------------------------------------------------------
+\newpage
+\tableofcontents
+\newpage
+
+%================================================================
+\section{Présentation générale}
+%================================================================
+
+\subsection{Contexte et objectif}
+
+Le \textbf{Centre d'Accueil des Personnes Âgées Al Bahraouiyine} (abrégé \textsc{CAPA}) situé dans
+la commune de Fahs-Anjra, province de Tanger, a développé une application web de gestion
+quotidienne destinée au personnel soignant et administratif.
+
+L'application permet de :
+\begin{itemize}[leftmargin=1.5em]
+  \item Gérer les fiches des \textbf{résidents} (état, contacts, régime, mouvements) ;
+  \item Gérer les fiches du \textbf{personnel} (planning, absences, remplacements) ;
+  \item Enregistrer les \textbf{mouvements journaliers} (sorties, retours, admissions) ;
+  \item Planifier les \textbf{rendez-vous médicaux et familiaux} ;
+  \item Rédiger des \textbf{notes quotidiennes} par catégorie ;
+  \item Consulter un \textbf{tableau de bord} synthétique de la journée.
+\end{itemize}
+
+L'interface est \textbf{entièrement bilingue} Français / Arabe avec basculement RTL/LTR dynamique.
+
+\subsection{Coordonnées du centre}
+
+\begin{tabular}{ll}
+  \toprule
+  \textbf{Dénomination française} & Centre d'accueil des personnes âgées Al Bahraouiyine \\
+  \textbf{Dénomination arabe}    & مركز استقبال الأشخاص المسنين بالبحراويين \\
+  \textbf{Province}              & Fahs-Anjra, Tanger – Maroc \\
+  \textbf{Email}                 & \href{mailto:centre.accueil.alkhayr@gmail.com}{centre.accueil.alkhayr@gmail.com} \\
+  \textbf{Téléphone}             & 0539 300 476 \\
+  \textbf{GSM}                   & 0638 762 113 \\
+  \bottomrule
+\end{tabular}
+
+%================================================================
+\section{Architecture technique}
+%================================================================
+
+\subsection{Stack technologique}
+
+\begin{tabularx}{\linewidth}{llX}
+  \toprule
+  \textbf{Couche} & \textbf{Technologie} & \textbf{Version / Remarque} \\
+  \midrule
+  Framework       & TanStack Start       & React 19 + Vite 8 + TypeScript 5 \\
+  Style           & Tailwind CSS v4      & Avec classes logiques RTL/LTR \\
+  Composants UI   & shadcn/ui            & Radix UI + Lucide Icons \\
+  État async      & React Query (TanStack) & staleTime 5 min, sans écoute temps réel \\
+  Auth            & Firebase Auth        & E-mail / mot de passe uniquement \\
+  Base de données & Firebase Firestore   & Plan Spark (gratuit) \\
+  Hébergement     & Firebase Hosting     & Plan Spark (gratuit) \\
+  Gestionnaire    & Bun 1.4.5            & (\texttt{npm} en fallback) \\
+  Tests           & Vitest 4             & jsdom, 6 tests \\
+  \bottomrule
+\end{tabularx}
+
+\begin{warnbox}[Services intentionnellement exclus]
+  \textbf{Interdit dans ce projet} (maintien du plan Spark gratuit) : Cloud Functions,
+  Firebase Storage, Blaze billing, tout service payant Google Cloud.
+  Ne jamais activer ces services dans la console Firebase.
+\end{warnbox}
+
+\subsection{Schéma d'architecture}
+
+\begin{verbatim}
+  Navigateur (SPA)
+  ┌──────────────────────────────────────────────────────┐
+  │  React 19 + TanStack Router                          │
+  │  ┌──────────┐  ┌────────────┐  ┌─────────────────┐  │
+  │  │ AppShell │  │ EntityForm │  │   Dashboard      │  │
+  │  │ (auth)   │  │ (CRUD)     │  │ (vue journalière)│  │
+  │  └──────────┘  └────────────┘  └─────────────────┘  │
+  │          │              │                            │
+  │      src/lib/db.ts  (couche d'accès unique)          │
+  │          │              │                            │
+  │      ┌───▼──────────────▼──────┐                    │
+  │      │  isFirebaseConfigured ? │                    │
+  │      │  OUI → Firestore SDK    │ NON → localStorage  │
+  │      └─────────────────────────┘                    │
+  └──────────────────────────────────────────────────────┘
+              │                   ▲
+              │ HTTPS             │ JS SDK (browser)
+              ▼                   │
+   ┌──────────────────────────────┐
+   │      Firebase (Google)        │
+   │  ┌──────────┐ ┌───────────┐  │
+   │  │   Auth   │ │ Firestore │  │
+   │  └──────────┘ └───────────┘  │
+   │  ┌──────────────────────┐    │
+   │  │      Hosting         │    │
+   │  │  .output/public/     │    │
+   │  │  _shell.html (SPA)   │    │
+   │  └──────────────────────┘    │
+   └──────────────────────────────┘
+\end{verbatim}
+
+\subsection{Mode démo (sans Firebase)}
+
+Si les variables d'environnement \texttt{VITE\_FIREBASE\_*} sont absentes ou vides,
+l'application fonctionne automatiquement en \textbf{mode démo} :
+\begin{itemize}
+  \item Toutes les données sont stockées dans le \texttt{localStorage} du navigateur sous
+        le préfixe \texttt{fahs-anjra:}.
+  \item La session est simulée (email \texttt{demo@fahs-anjra.ma}).
+  \item Aucune donnée ne quitte l'appareil.
+  \item Ce mode est utilisé par Lovable pour les previews.
+\end{itemize}
+
+%================================================================
+\section{Configuration Firebase}
+%================================================================
+
+\subsection{Projet Firebase}
+
+\begin{secretbox}[Informations de connexion Firebase – Accès restreint]
+  \begin{tabular}{ll}
+    \textbf{Projet ID}            & \texttt{capafahslanjra} \\
+    \textbf{Nom du projet}        & capafahslanjra \\
+    \textbf{Console Firebase}     & \url{https://console.firebase.google.com/project/capafahslanjra} \\[4pt]
+    \textbf{Compte Google admin}  & \href{mailto:centre.accueil.alkhayr@gmail.com}{centre.accueil.alkhayr@gmail.com} \\
+    \textbf{Mot de passe Google}  & \textit{(en cours de changement – passation en cours)} \\[4pt]
+    \textbf{Auth Domain}          & \texttt{capafahslanjra.firebaseapp.com} \\
+    \textbf{Storage Bucket}       & \texttt{capafahslanjra.firebasestorage.app} \\
+    \textbf{Sender ID}            & \texttt{166636319510} \\
+    \textbf{App ID}               & \texttt{1:166636319510:web:ab27f2d56862b88faed637} \\
+    \textbf{Measurement ID}       & \texttt{G-5HRCF1QEK8} \\
+  \end{tabular}
+\end{secretbox}
+
+\begin{warnbox}[Clé API publique – lecture importante]
+  La clé API Firebase (\texttt{AIzaSyB4RixhCL4d\_gOc2BSomRIV6i2Oyt7B4pw}) est une
+  \textbf{clé publique côté navigateur}, non un secret. Sa sécurité repose entièrement
+  sur les \textbf{règles Firestore} et les \textbf{domaines autorisés} dans Firebase Auth.
+  Ne jamais confondre avec un token de service ou une clé privée.
+\end{warnbox}
+
+\subsection{Variables d'environnement}
+
+Le fichier \textbf{\texttt{.env}} (commité, valeurs publiques) et \textbf{\texttt{.env.local}}
+(ignoré par git) contiennent :
+
+\begin{lstlisting}[language=bash, caption={Fichier .env / .env.local}]
+VITE_FIREBASE_API_KEY=AIzaSyB4RixhCL4d_gOc2BSomRIV6i2Oyt7B4pw
+VITE_FIREBASE_AUTH_DOMAIN=capafahslanjra.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=capafahslanjra
+VITE_FIREBASE_STORAGE_BUCKET=capafahslanjra.firebasestorage.app
+VITE_FIREBASE_MESSAGING_SENDER_ID=166636319510
+VITE_FIREBASE_APP_ID=1:166636319510:web:ab27f2d56862b88faed637
+\end{lstlisting}
+
+Le fichier \textbf{\texttt{.firebaserc}} :
+\begin{lstlisting}[language=json, caption={Fichier .firebaserc}]
+{ "projects": { "default": "capafahslanjra" } }
+\end{lstlisting}
+
+\subsection{Services Firebase activés}
+
+\begin{tabularx}{\linewidth}{lX}
+  \toprule
+  \textbf{Service} & \textbf{Configuration} \\
+  \midrule
+  \textbf{Authentication} &
+    Méthode : E-mail / Mot de passe uniquement.
+    Domaines autorisés : \texttt{localhost}, \texttt{capafahslanjra.web.app},
+    \texttt{capafahslanjra.firebaseapp.com}.
+    Les comptes employés sont créés \textit{manuellement} par l'administrateur
+    (Console → Authentication → Users → Ajouter un utilisateur). \\[6pt]
+  \textbf{Firestore} &
+    Mode : Production. Région par défaut.
+    Pas de mode natif ni Datastore.
+    Indexation automatique activée. \\[6pt]
+  \textbf{Hosting} &
+    Dossier public : \texttt{.output/public}.
+    Rewrite SPA vers \texttt{/\_shell.html}.
+    CDN mondial automatique. \\[6pt]
+  \textbf{Analytics} &
+    Measurement ID \texttt{G-5HRCF1QEK8} – passif, sans SDK côté app. \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Règles de sécurité Firestore}
+
+\begin{lstlisting}[caption={firestore.rules}]
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Seuls les comptes crees par l'administrateur accdent aux donnees.
+    function signedIn() { return request.auth != null; }
+    match /{col}/{id} {
+      allow read, write: if signedIn() && col in [
+        'residents', 'resident_movements',
+        'staff',     'staff_records',
+        'appointments', 'daily_notes'
+      ];
+    }
+  }
+}
+\end{lstlisting}
+
+\begin{infobox}[Principe de sécurité]
+  Toute lecture et écriture nécessite une authentification Firebase valide.
+  Aucun accès anonyme n'est permis. Les collections en dehors de la liste
+  blanche sont inaccessibles par construction.
+\end{infobox}
+
+\subsection{Configuration Firebase Hosting (firebase.json)}
+
+\begin{lstlisting}[language=json, caption={firebase.json}]
+{
+  "firestore": { "rules": "firestore.rules" },
+  "hosting": {
+    "public": ".output/public",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "_headers"],
+    "rewrites": [{ "source": "**", "destination": "/_shell.html" }]
+  }
+}
+\end{lstlisting}
+
+La règle \texttt{rewrite **} garantit que tout rechargement direct d'une URL
+(ex. \texttt{/residents}) retourne la page shell SPA sans erreur 404.
+
+%================================================================
+\section{Hébergement}
+%================================================================
+
+\subsection{Firebase Hosting – Plan Spark (gratuit)}
+
+L'application est hébergée sur \textbf{Firebase Hosting}, plan Spark entièrement gratuit.
+
+\begin{tabularx}{\linewidth}{lX}
+  \toprule
+  \textbf{URL de production} & \url{https://capafahslanjra.web.app} \\
+  \textbf{URL alternative}   & \url{https://capafahslanjra.firebaseapp.com} \\
+  \textbf{Protocole}         & HTTPS uniquement (certificat TLS auto-géré par Google) \\
+  \textbf{CDN}               & Mondial, via Google Edge Network \\
+  \textbf{Limites Spark}     & 10 Go stockage, 360 Mo/jour transfert \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Dossier de sortie du build}
+
+La commande \texttt{bun run build} produit le dossier \texttt{.output/public/} contenant :
+\begin{itemize}
+  \item \textbf{\texttt{\_shell.html}} : page shell SPA (point d'entrée unique) ;
+  \item \textbf{\texttt{assets/}} : JS, CSS, polices en cache (hash dans le nom) ;
+  \item \textbf{\texttt{\_headers}} : headers HTTP (sécurité CSP, cache) ;
+  \item \textbf{\texttt{robots.txt}}, \textbf{\texttt{favicon.ico}}.
+\end{itemize}
+
+\subsection{Procédure de déploiement}
+
+\begin{lstlisting}[language=bash, caption={Déploiement complet}]
+# 1. Installer les dependances
+bun install
+
+# 2. Build de production (SPA mode)
+bun run build
+
+# 3. Connexion Firebase (ouvre le navigateur – action manuelle)
+npx firebase-tools login
+
+# 4. Deploiement des regles Firestore + fichiers statiques
+npx firebase-tools deploy --only firestore:rules,hosting
+\end{lstlisting}
+
+\begin{infobox}[URL finale après déploiement]
+  \url{https://capafahslanjra.web.app}
+\end{infobox}
+
+%================================================================
+\section{Modèle de données}
+%================================================================
+
+\subsection{Collections Firestore}
+
+Le projet utilise \textbf{6 collections} Firestore (nommées exactement comme ci-dessous —
+ne pas renommer) :
+
+\begin{tabularx}{\linewidth}{llX}
+  \toprule
+  \textbf{Collection} & \textbf{Type} & \textbf{Description} \\
+  \midrule
+  \texttt{residents}           & \texttt{Resident}         & Fiches des résidents \\
+  \texttt{resident\_movements} & \texttt{ResidentMovement} & Mouvements (sorties, retours, admissions) \\
+  \texttt{staff}               & \texttt{Staff}            & Fiches du personnel \\
+  \texttt{staff\_records}      & \texttt{StaffRecord}      & Pointages, congés, absences \\
+  \texttt{appointments}        & \texttt{Appointment}      & Rendez-vous médicaux et familiaux \\
+  \texttt{daily\_notes}        & \texttt{DailyNote}        & Notes quotidiennes \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Type BiText – données bilingues}
+
+Tous les champs textuels sont de type \textbf{\texttt{BiText}} :
+
+\begin{lstlisting}[language=typescript, caption={src/lib/bi.ts – type BiText}]
+export type Lang     = "fr" | "ar";
+export type BiValue  = { fr?: string; ar?: string };
+export type BiText   = string | BiValue;
+
+// Affichage avec repli automatique sur l'autre langue
+export function pickBi(val: BiText | undefined, lang: Lang): string {
+  if (!val) return "";
+  if (typeof val === "string") return val;
+  return val[lang] || val[lang === "fr" ? "ar" : "fr"] || "";
+}
+\end{lstlisting}
+
+\begin{infobox}[Rétrocompatibilité totale]
+  Une ancienne fiche contenant une chaîne simple (ex. \texttt{"Fatima"})
+  est automatiquement traitée comme \texttt{\{fr: "Fatima"\}} sans migration.
+  Nouveaux enregistrements : \texttt{\{fr: "Fatima", ar: "فاطمة"\}}.
+\end{infobox}
+
+\subsection{Schéma des principaux types}
+
+\subsubsection{Resident}
+\begin{lstlisting}[language=typescript]
+interface Resident {
+  id: string;             // Auto Firebase / uid local
+  firstName: BiText;
+  lastName:  BiText;
+  birthDate:     string;  // YYYY-MM-DD
+  room:          string;
+  address?:      BiText;
+  admissionDate: string;
+  departureDate: string;
+  status: string;         // valeur canonique FR (voir RESIDENT_STATUS)
+  dietaryNotes: BiText;
+  contacts: { name: BiText; relation: BiText; phone: string; }[];
+  updatedAt?: string;     // ISO 8601
+}
+\end{lstlisting}
+
+\subsubsection{Statuts canoniques (stockés en français, traduits à l'affichage)}
+
+\begin{tabularx}{\linewidth}{llX}
+  \toprule
+  \textbf{Champ} & \textbf{Valeurs FR (en base)} & \textbf{Traduction AR} \\
+  \midrule
+  Statut résident & Présent & حاضر \\
+                  & En sortie quotidienne & في خرجة يومية \\
+                  & En séjour familial / voyage & في عطلة عائلية / سفر \\
+                  & Hospitalisé & بالمستشفى \\
+                  & Parti & غادر نهائياً \\[4pt]
+  Type mouvement  & Sortie & خروج \\
+                  & Retour / Entrée & عودة / دخول \\
+                  & Admission & إيواء جديد \\
+                  & Départ définitif & مغادرة نهائية \\[4pt]
+  Statut personnel & Actif & نشط \\
+                   & En congé & في عطلة \\
+                   & En arrêt maladie & في رخصة مرضية \\
+                   & Absent & غائب \\
+                   & Ancien employé & موظف سابق \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Couche d'accès aux données (\texttt{src/lib/db.ts})}
+
+\textbf{Principe fondamental} : \textit{un seul \texttt{getDocs} par collection}, mis en cache
+5 minutes par React Query. Aucun listener temps réel (\texttt{onSnapshot}) n'est utilisé,
+afin de rester sous les quotas du plan Spark gratuit.
+
+\begin{tabularx}{\linewidth}{llX}
+  \toprule
+  \textbf{Fonction} & \textbf{Signature} & \textbf{Rôle} \\
+  \midrule
+  \texttt{listAll}     & \texttt{(col) → T[]}            & Lire toute une collection \\
+  \texttt{addRow}      & \texttt{(col, data) → id}        & Ajouter un document \\
+  \texttt{updateRow}   & \texttt{(col, id, data) → void}  & Modifier un document \\
+  \texttt{removeRow}   & \texttt{(col, id) → void}        & Supprimer un document \\
+  \texttt{bulkInsert}  & \texttt{(col, rows) → void}      & Import en lot (données démo) \\
+  \texttt{newId}       & \texttt{() → string}             & Générer un ID compatible \\
+  \bottomrule
+\end{tabularx}
+
+%================================================================
+\section{Internationalisation FR / AR}
+%================================================================
+
+\subsection{Module i18n (\texttt{src/lib/i18n.tsx})}
+
+\begin{itemize}
+  \item Contexte React exposant \texttt{lang} (\texttt{"fr"|"ar"}), \texttt{dir}
+        (\texttt{"ltr"|"rtl"}), \texttt{setLang}, dictionnaire typé \texttt{t}.
+  \item Persistance de la langue dans \texttt{localStorage} (\texttt{fahs-anjra:lang}).
+  \item Mise à jour dynamique de \texttt{document.documentElement.lang} et \texttt{dir}.
+\end{itemize}
+
+\subsection{Support RTL}
+
+\begin{itemize}
+  \item Sidebar migrée à droite (\texttt{side="right"}) en mode arabe.
+  \item Classes Tailwind logiques (\texttt{ms-auto}, \texttt{ps-8}, \texttt{text-start})
+        remplacent les classes physiques.
+  \item Police \textbf{IBM Plex Sans Arabic} chargée via Google Fonts pour le rendu arabe.
+  \item Champs RTL-sensibles : noms, adresses, notes (dir automatique).
+  \item Champs LTR fixes : téléphone, heures, dates (évite l'inversion des chiffres).
+\end{itemize}
+
+\subsection{Sélecteur de langue}
+
+Bouton FR / العربية accessible :
+\begin{itemize}
+  \item Dès l'écran de connexion (\texttt{LoginScreen.tsx}) ;
+  \item Dans le header / footer de la sidebar (\texttt{AppShell.tsx}).
+\end{itemize}
+
+%================================================================
+\section{Structure du dépôt}
+%================================================================
+
+\begin{verbatim}
+capaApp/
+├── .env                        # Variables Firebase (public, committé)
+├── .env.local                  # Variables locales (ignoré par git)
+├── .firebaserc                 # Projet Firebase par défaut
+├── firebase.json               # Config Hosting + Firestore rules
+├── firestore.rules             # Règles sécurité Firestore
+├── vite.config.ts              # Config Vite + mode SPA activé
+├── package.json                # Dépendances
+├── bun.lock                    # Lock-file Bun
+├── src/
+│   ├── lib/
+│   │   ├── auth.ts             # Firebase Auth (login/logout/session)
+│   │   ├── bi.ts               # Types BiText, pickBi, helpers bilingues
+│   │   ├── csv.ts              # Export CSV bilingue (UTF-8 BOM)
+│   │   ├── data-hooks.ts       # Hooks React Query (cache 5 min)
+│   │   ├── dates.ts            # Formatage dates FR/AR
+│   │   ├── day-logic.ts        # Calculs présence/absences du jour
+│   │   ├── db.ts               # Couche données (Firestore / localStorage)
+│   │   ├── demo-data.ts        # Données de démo bilingues
+│   │   ├── firebase.ts         # Init Firebase, isFirebaseConfigured
+│   │   ├── i18n.tsx            # Contexte i18n FR/AR, dictionnaire
+│   │   ├── types.ts            # Types TypeScript + constantes canoniques
+│   │   └── utils.ts            # Utilitaires (cn, etc.)
+│   ├── components/
+│   │   └── app/
+│   │       ├── AppShell.tsx    # Enveloppe auth + sidebar bilingue
+│   │       ├── BiLine.tsx      # Composant affichage bilingue (nom + sous-titre)
+│   │       ├── Dashboard.tsx   # Vue journalière
+│   │       ├── DataTable.tsx   # Tableau générique + recherche bilingue
+│   │       ├── DateBar.tsx     # Sélecteur de date bilingue
+│   │       ├── EntityForm.tsx  # Formulaire générique CRUD bilingue
+│   │       ├── forms.tsx       # Listes de champs par entité
+│   │       ├── LoginScreen.tsx # Écran de connexion
+│   │       ├── Pages.tsx       # Pages par section
+│   │       └── StatusBadge.tsx # Badge de statut coloré
+│   ├── routes/                 # Routes TanStack Router
+│   └── test/                   # Tests Vitest
+└── public/
+    ├── favicon.ico
+    └── robots.txt
+\end{verbatim}
+
+%================================================================
+\section{Guide de prise en main pour un nouveau développeur}
+%================================================================
+
+\subsection{Prérequis logiciels}
+
+\begin{tabularx}{\linewidth}{llX}
+  \toprule
+  \textbf{Outil} & \textbf{Version} & \textbf{Installation} \\
+  \midrule
+  Node.js  & 20 LTS ou 26 & \url{https://nodejs.org} \\
+  Bun      & 1.4+         & \texttt{npm install -g bun} ou \url{https://bun.sh} \\
+  Git      & 2.x          & \url{https://git-scm.com} \\
+  firebase-tools & dernière & \texttt{npm install -g firebase-tools} \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Installation et démarrage local}
+
+\begin{lstlisting}[language=bash, caption={Setup complet en 5 commandes}]
+# 1. Cloner le depot
+git clone https://github.com/azizeb2490-creator/fahs-anjra-care-companion.git
+cd fahs-anjra-care-companion
+
+# 2. Installer les dependances
+bun install
+
+# 3. Creer le fichier de configuration locale
+cp .env .env.local
+# (les valeurs Firebase sont deja presentes dans .env)
+
+# 4. Lancer en mode developpement (mode demo sans Firebase)
+bun run dev
+# → http://localhost:3000
+
+# 5. Pour activer Firestore, ajouter les vraies valeurs dans .env.local
+#    (voir Section 3.2)
+\end{lstlisting}
+
+\subsection{Commandes utiles}
+
+\begin{tabularx}{\linewidth}{lX}
+  \toprule
+  \textbf{Commande} & \textbf{Rôle} \\
+  \midrule
+  \texttt{bun run dev}    & Serveur de développement (hot reload) \\
+  \texttt{bun run build}  & Build de production SPA \\
+  \texttt{bun run test}   & Lancer les tests Vitest \\
+  \texttt{bun run lint}   & ESLint \\
+  \texttt{bun run format} & Prettier \\
+  \texttt{bun x tsc --noEmit} & Vérification TypeScript \\
+  \texttt{npx firebase-tools serve --only hosting} & Tester le build localement \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Contraintes à respecter absolument}
+
+\begin{warnbox}[Règles de développement – à lire avant tout commit]
+  \begin{enumerate}
+    \item \textbf{Couche données} : toute lecture/écriture passe uniquement par
+          \texttt{src/lib/db.ts}. Ne jamais appeler le SDK Firestore directement dans
+          les composants.
+    \item \textbf{Quotas Spark} : un seul \texttt{getDocs} par collection (jamais
+          \texttt{onSnapshot}). Le cache React Query est à 5 minutes.
+    \item \textbf{Pas de services payants} : Cloud Functions, Storage et tout service
+          hors plan Spark sont interdits.
+    \item \textbf{Fichiers protégés} : ne jamais supprimer ni renommer
+          \texttt{vite.config.ts}, \texttt{src/server.ts}, \texttt{src/start.ts},
+          \texttt{src/router.tsx}.
+    \item \textbf{Plugins Vite} : ne pas rajouter de plugin déjà fourni par
+          \texttt{@lovable.dev/vite-tanstack-config}.
+    \item \textbf{Historique git} : ne jamais forcer un push (\texttt{--force}) sur
+          la branche principale (synchronisation Lovable).
+    \item \textbf{Statuts canoniques} : les valeurs de statut sont stockées en
+          français (ex. \texttt{"Présent"}) et traduites uniquement à l'affichage.
+          Ne jamais changer ces valeurs en base.
+    \item \textbf{Clés secrètes} : jamais de clé de compte de service, token Admin SDK
+          ni fichier \texttt{serviceAccount.json} dans le dépôt.
+  \end{enumerate}
+\end{warnbox}
+
+\subsection{Ajout d'un compte employé}
+
+Les comptes utilisateurs ne s'auto-inscrivent pas. L'administrateur doit :
+\begin{enumerate}
+  \item Ouvrir \url{https://console.firebase.google.com/project/capafahslanjra/authentication/users}
+  \item Cliquer \textbf{Ajouter un utilisateur}
+  \item Saisir l'adresse e-mail et le mot de passe provisoire de l'employé
+  \item Communiquer les identifiants à l'employé par voie sécurisée
+\end{enumerate}
+
+\subsection{Ajout d'un nouveau domaine autorisé}
+
+Si l'application est hébergée sur un domaine personnalisé :
+Console Firebase → Authentication → Paramètres → \textbf{Domaines autorisés} → Ajouter.
+
+%================================================================
+\section{Confidentialité et protection des données}
+%================================================================
+
+\subsection{Données personnelles traitées}
+
+\begin{tabularx}{\linewidth}{llX}
+  \toprule
+  \textbf{Catégorie} & \textbf{Champs} & \textbf{Sensibilité} \\
+  \midrule
+  Résidents   & Nom, prénom, date de naissance, chambre, contacts, régime & Élevée \\
+  Mouvements  & Sorties, destinations, accompagnants & Élevée \\
+  Personnel   & Nom, prénom, rôle, téléphone, absences & Modérée \\
+  Rendez-vous & Lieu médical, type, accompagnant & Élevée \\
+  Notes       & Contenu libre quotidien & Modérée \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Mesures de sécurité en place}
+
+\begin{enumerate}
+  \item \textbf{Authentification obligatoire} : aucun accès sans compte Firebase Auth valide.
+  \item \textbf{Règles Firestore} : liste blanche de collections, lecture/écriture conditionnées
+        à \texttt{request.auth != null}.
+  \item \textbf{HTTPS uniquement} : Firebase Hosting force TLS, pas de HTTP.
+  \item \textbf{Pas d'exposition API} : SDK Firestore côté navigateur, pas de serveur exposé.
+  \item \textbf{Pas de stockage de fichiers} : aucune photo, aucun document médical n'est stocké.
+  \item \textbf{Mode démo isolé} : sans variables Firebase, les données restent dans le
+        navigateur local et ne sont jamais transmises.
+  \item \textbf{Création de comptes manuelle} : pas d'auto-inscription, contrôle administrateur.
+\end{enumerate}
+
+\subsection{Recommandations complémentaires}
+
+\begin{itemize}
+  \item Activer \textbf{App Check} Firebase (reCAPTCHA) pour bloquer les appels hors navigateur.
+  \item Revoir les règles Firestore pour affiner par rôle utilisateur si plusieurs niveaux
+        d'accès sont requis.
+  \item Exporter régulièrement les données Firestore via la console (Firestore → Exporter)
+        pour une sauvegarde hors ligne.
+  \item Ne pas laisser de session active sur un poste partagé (bouton déconnexion dans la sidebar).
+\end{itemize}
+
+%================================================================
+\section{Synchronisation Lovable}
+%================================================================
+
+L'application est connectée à la plateforme \textbf{Lovable} (\url{https://lovable.dev}).
+
+\begin{itemize}
+  \item Tout commit poussé sur la branche principale (\texttt{main}) est automatiquement
+        synchronisé dans l'éditeur Lovable.
+  \item Ne jamais réécrire l'historique git poussé (\texttt{rebase}, \texttt{amend},
+        \texttt{squash}, \texttt{force push}) sous peine de perte du projet Lovable.
+  \item Les modifications de schéma Firestore (\texttt{supabase/migrations/}, \texttt{drizzle/})
+        doivent passer par Lovable, pas par édition directe.
+  \item Dépôt GitHub : \url{https://github.com/azizeb2490-creator/fahs-anjra-care-companion}
+\end{itemize}
+
+%================================================================
+\section{Tests et qualité}
+%================================================================
+
+\subsection{Résultats des vérifications}
+
+\begin{tabularx}{\linewidth}{llX}
+  \toprule
+  \textbf{Outil} & \textbf{Résultat} & \textbf{Détail} \\
+  \midrule
+  TypeScript (\texttt{tsc --noEmit}) & \textcolor{green!60!black}{\faCheckCircle\ 0 erreur} & Compilation stricte \\
+  Vitest & \textcolor{green!60!black}{\faCheckCircle\ 6/6 tests} & Tests bilingues + routage \\
+  ESLint & \textcolor{green!60!black}{\faCheckCircle\ 0 erreur fonctionnelle} & Warnings Prettier uniquement \\
+  Build production & \textcolor{green!60!black}{\faCheckCircle\ OK} & 2971 modules, 19 s \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Lancer les tests}
+
+\begin{lstlisting}[language=bash]
+# Tests unitaires
+bun run test
+
+# Tests en mode watch
+bun run test:watch
+
+# Verification TypeScript
+bun x tsc --noEmit
+
+# Lint
+bun run lint
+\end{lstlisting}
+
+%================================================================
+\section{Journal des versions}
+%================================================================
+
+\begin{tabularx}{\linewidth}{llX}
+  \toprule
+  \textbf{Version} & \textbf{Date} & \textbf{Changements} \\
+  \midrule
+  0.1 & 2026-11 & Version initiale monolangue français \\
+  1.0 & 2026-12 & Interface bilingue FR/AR + RTL + SPA Firebase Hosting \\
+  \bottomrule
+\end{tabularx}
+
+%================================================================
+\section*{Annexes}
+\addcontentsline{toc}{section}{Annexes}
+%================================================================
+
+\subsection*{A. Checklist de déploiement}
+
+\begin{enumerate}
+  \item[$\square$] \texttt{bun install} sans erreur
+  \item[$\square$] \texttt{bun run build} sans erreur TypeScript
+  \item[$\square$] Dossier \texttt{.output/public/\_shell.html} présent
+  \item[$\square$] \texttt{firebase.json} pointe vers \texttt{.output/public}
+  \item[$\square$] Connexion Firebase validée (\texttt{firebase-tools login})
+  \item[$\square$] \texttt{npx firebase-tools deploy --only firestore:rules,hosting} OK
+  \item[$\square$] URL \url{https://capafahslanjra.web.app} accessible
+  \item[$\square$] Rechargement direct sur \texttt{/residents} sans 404
+  \item[$\square$] Connexion avec un compte employé testée
+\end{enumerate}
+
+\subsection*{B. Checklist console Firebase (premier déploiement)}
+
+\begin{enumerate}
+  \item[$\square$] Authentication → Méthode de connexion → E-mail/Mot de passe : activé
+  \item[$\square$] Authentication → Paramètres → Domaines autorisés :
+        \texttt{capafahslanjra.web.app} ajouté
+  \item[$\square$] Firestore → Créer une base de données → Mode production
+  \item[$\square$] Firestore → Règles → Contenu de \texttt{firestore.rules} publié
+  \item[$\square$] Authentication → Utilisateurs → Comptes employés créés manuellement
+\end{enumerate}
+
+\subsection*{C. Contacts utiles}
+
+\begin{tabularx}{\linewidth}{llX}
+  \toprule
+  \textbf{Rôle} & \textbf{Contact} & \textbf{Remarque} \\
+  \midrule
+  Centre CAPA        & \href{mailto:centre.accueil.alkhayr@gmail.com}{centre.accueil.alkhayr@gmail.com} & 0539 300 476 \\
+  Compte Firebase    & \href{mailto:centre.accueil.alkhayr@gmail.com}{centre.accueil.alkhayr@gmail.com} & Mot de passe en cours de changement \\
+  Dépôt GitHub       & \multicolumn{2}{l}{\url{https://github.com/azizeb2490-creator/fahs-anjra-care-companion}} \\
+  Console Firebase   & \multicolumn{2}{l}{\url{https://console.firebase.google.com/project/capafahslanjra}} \\
+  Lovable            & \multicolumn{2}{l}{\url{https://lovable.dev}} \\
+  Documentation Vite & \multicolumn{2}{l}{\url{https://vite.dev}} \\
+  TanStack Start     & \multicolumn{2}{l}{\url{https://tanstack.com/start}} \\
+  Firebase docs      & \multicolumn{2}{l}{\url{https://firebase.google.com/docs}} \\
+  \bottomrule
+\end{tabularx}
+
+%================================================================
+\vspace{2cm}
+\hrule
+\vspace{0.5cm}
+\begin{center}
+  \small\color{capaGray}
+  Document rédigé pour passation technique – Centre CAPA Fahs-Anjra\\
+  Toute reproduction ou diffusion hors du centre est interdite.\\[4pt]
+  \textit{مركز استقبال الأشخاص المسنين بالبحراويين، فحص أنجرة – وثيقة داخلية}
+\end{center}
+
+\end{document}
